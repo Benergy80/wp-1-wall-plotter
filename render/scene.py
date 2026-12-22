@@ -305,6 +305,7 @@ ARM_PIVOT = Vector((0, 30.5 * MM, 37.1 * MM))
 
 
 def explode(root, parts, amount):
+    root.location.z = 74 * amount * MM          # lift the whole bot as it opens, so the feet and motors stay above the floor
     for g, obs in parts.items():
         for o in obs:
             if "z0" not in o:
@@ -492,7 +493,7 @@ def build():
         light_studio(); setup((2000, 2500), 0.0)
         explode(root, parts, 1.0)
         root.rotation_euler = (0, 0, math.radians(-32))
-        aim((0.70, -1.08, 0.60), (0.0, -0.03, 0.125), 90, fstop=16)
+        aim((0.70, -1.08, 0.67), (0.0, -0.03, 0.195), 90, fstop=16)
     elif SHOT == "array":
         light_studio(); setup(STILL, 0.0)
         clones(root, 5, 3, 0.19, 0.26)
@@ -650,7 +651,7 @@ def build():
         root.rotation_euler = (0, 0, math.radians(-32))
         def fn(i, u):
             explode(root, parts, ease(u * 1.15))
-            aim((0.70, -1.05, 0.50), (0.0, -0.03, 0.03 + 0.07 * ease(u * 1.15)), 60, fstop=16)
+            aim((0.70, -1.05, 0.50 + 0.07 * ease(u * 1.15)), (0.0, -0.03, 0.03 + 0.14 * ease(u * 1.15)), 60, fstop=16)
         anim = (60, fn)
     elif SHOT == "f_hero":
         light_studio(); setup(FILM, 0.0)
