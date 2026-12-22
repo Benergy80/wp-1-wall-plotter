@@ -564,7 +564,7 @@ def build():
             t = i / FPS
             lift = 1 - ease((t - 0.5) / 0.25) + ease((t - 1.5) / 0.25) - ease((t - 2.1) / 0.25)
             pen(root, parts, max(0, min(1, lift)))
-            aim((0.42, -0.075, 0.225 - 0.01 * u), (0.0, -0.02, 0.192), 105, fstop=9)
+            aim((0.36, -0.20, 0.235 - 0.01 * u), (0.0, -0.032, 0.185), 85, fstop=9)
         anim = (72, fn)
     elif SHOT == "f_wall":
         belts = build_wall(); setup(FILM, 0.0)

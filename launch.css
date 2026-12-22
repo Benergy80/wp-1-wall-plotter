@@ -69,7 +69,7 @@ tr:last-child td{border-bottom:1px solid var(--line)}
 .manual span:last-child{display:block;max-width:56ch;font-size:15px}
 .manual a:hover{background:var(--ink)}
 
-footer{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:34px 24px 60px;border-top:1px solid var(--line);font-size:12.5px;color:var(--soft)}
+footer{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;padding:34px 24px 60px;border-top:1px solid var(--line);font-size:12.5px;color:var(--soft)}
 footer p{margin:0 0 5px}
 footer b{color:var(--ink)}
 
