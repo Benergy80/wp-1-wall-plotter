@@ -43,3 +43,7 @@ Copy G-code files to the microSD card. Hang the bot with its pen on the start ma
 - If a motor runs the wrong way, turn its plug round or flip INVERT_X_DIR / INVERT_Y_DIR.
 - If the steppers time out (2 minutes idle) the bot can slip; set the position again with G92.
 - The Z socket stays empty. The example keeps a Z axis and this config leaves it alone.
+
+## Fix, Dec 21 2026
+
+The first wp-2 build kept the Marlin example's `EVENT_GCODE_SD_ABORT "G28XY"`, so choosing Stop during a drawing would have tried to home and wound the belts to the end. This config and `.hex` now lift the pen instead. The git tag `wp-2` still points at the older build; use the files in this folder.

@@ -166,7 +166,10 @@
     <tr><td>U8GLIB_SH1106</td><td>on</td><td>The 1.3 inch I2C screen, with Marlin's menus and the wheel</td></tr>
     <tr><td>SDSUPPORT</td><td>on</td><td>File list and drawing from the card</td></tr>
     <tr><td>SERIAL_PORT_2</td><td>2, at 115200 baud</td><td>The Wi-Fi board, on P3 pins 3 and 5</td></tr>
-    <tr><td>Set up menu</td><td>3 items</td><td>Pen is at start mark, Go to start mark, Motors off</td></tr>
+    <tr><td>Pause and pen menu</td><td>5 items</td><td>Pause with pen up, resume with pen down or up, pen up, pen down. Available while a drawing runs</td></tr>
+    <tr><td>Set up menu</td><td>3 items</td><td>Under Configuration: Pen is at start mark, Go to start mark, Motors off. Hidden while a drawing runs</td></tr>
+    <tr><td>Stop</td><td>lifts the pen</td><td>Marlin's example homes on Stop, which would wind the belts to the end here</td></tr>
+    <tr><td>Motor idle timeout</td><td>off</td><td>The motors hold the bot through a pause. Motors off is in the Set up menu</td></tr>
     <tr><td>PWM_MOTOR_CURRENT</td><td>700, 700, 700</td><td>The motors are rated 1 A. Check the result at the XREF test point</td></tr>
     <tr><td>Speed and acceleration</td><td>60 mm/s, 300 mm/s²</td><td>A hanging bot swings if driven hard</td></tr>
     <tr><td>Endstops and homing</td><td>none</td><td>No switches. Position is set by hand with G92, and G28 must not be sent</td></tr>
@@ -186,9 +189,11 @@
     <li>Plug in the servo and send M280 P0 S90. Fit the lift arm level, pointing at the pen, then find the two angles for pen up and pen down.</li>
     <li>Plug in the motors and jog each one a short way. Winding the belt in should lift that side of the bot.</li>
     <li>Measure the distance between the two wall pins and enter half of it each way: M665 L-750 R750 T750 B-750 for 1500 mm, then M500.</li>
-    <li>Make a start mark on the wall, centred between the pins and 350 mm below them. Hang the bot with its pen on the mark and choose Set up, then Pen is at start mark. There are no homing switches, so this is the reference for everything after.</li>
+    <li>Make a start mark on the wall, centred between the pins and 350 mm below them. Hang the bot with its pen on the mark and choose Configuration, Set up, then Pen is at start mark. There are no homing switches, so this is the reference for everything after.</li>
     <li>Draw a 200 mm square and measure it before trusting a full drawing.</li>
   </ol>
+  <h2>Pausing a drawing</h2>
+  <p class="note">Press the wheel and open Pause and pen. Pause, pen up finishes the move in hand, stops and lifts the marker. To go on, pick Resume, pen down if it stopped in the middle of a line, or Resume, pen up if it stopped between lines. Marlin does not remember which it was, so that choice is yours. Marlin's own Pause Print item is still in the menu; it stops the motors but leaves the marker on the wall. The pen scripts use 90 for up and 50 for down: change them in the config to the angles your servo needs.</p>
   <h2>Loading drawings</h2>
   <p class="note">Convert each SVG to G-code on a computer (vpype or the Makelangelo software both write polargraph-friendly G-code) and copy the files to the microSD card. On the bot, press the wheel, open the card menu, scroll to a file and press again. The screen shows the file name and progress while it draws. Pen up and pen down are servo commands in the G-code.</p>
 </section>

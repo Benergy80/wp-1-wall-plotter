@@ -1356,7 +1356,7 @@
  * Enable DISABLE_IDLE_* to shut down axis steppers after an idle period.
  * The default timeout duration can be overridden with M18 and M84. Set to 0 for No Timeout.
  */
-#define DEFAULT_STEPPER_TIMEOUT_SEC 120
+#define DEFAULT_STEPPER_TIMEOUT_SEC 0     // never: a hanging bot slips if its motors let go, e.g. during a pause. Use Set up > Motors off.
 #define DISABLE_IDLE_X
 #define DISABLE_IDLE_Y
 #define DISABLE_IDLE_Z    // Disable if the nozzle could fall onto your printed part!
@@ -1881,7 +1881,7 @@
 
   //#define MEDIA_MENU_AT_TOP               // Force the media menu to be listed on the top of the main menu
 
-  #define EVENT_GCODE_SD_ABORT "G28XY"      // G-code to run on SD Abort Print (e.g., "G28XY" or "G27")
+  #define EVENT_GCODE_SD_ABORT "M280 P0 S90" // On Stop: lift the pen. The example's "G28XY" would home, and with no switches that winds the belts to the end.
 
   #if ENABLED(PRINTER_EVENT_LEDS)
     #define PE_LEDS_COMPLETED_TIME  (30*60) // (seconds) Time to keep the LED "done" color before restoring normal illumination
@@ -4299,60 +4299,50 @@
 // Custom Menu: Main Menu
 #define CUSTOM_MENU_MAIN
 #if ENABLED(CUSTOM_MENU_MAIN)
-  #define CUSTOM_MENU_MAIN_TITLE "Set up"
+  // Shown while a drawing runs as well. Marlin's own Pause item stops the motors but leaves the
+  // marker on the wall, so these scripts move the pen too. M280 waits for motion to finish first.
+  // S90 is pen up and S50 is pen down: change both here to the angles found on the bench.
+  #define CUSTOM_MENU_MAIN_TITLE "Pause and pen"
   #define CUSTOM_MENU_MAIN_SCRIPT_DONE "M117 Done"
-  //#define CUSTOM_MENU_MAIN_SCRIPT_AUDIBLE_FEEDBACK
   #define CUSTOM_MENU_MAIN_SCRIPT_RETURN     // Return to status screen after a script
-  #define CUSTOM_MENU_MAIN_ONLY_IDLE         // Only show custom menu when the machine is idle
 
-  // There are no homing switches. Hang the bot with its pen on the start mark
-  // (centred between the pins, 350 mm below them) and pick this before a drawing.
-  #define MAIN_MENU_ITEM_1_DESC "Pen is at start mark"
-  #define MAIN_MENU_ITEM_1_GCODE "G92 X0 Y400"
-  #define MAIN_MENU_ITEM_1_CONFIRM
+  #define MAIN_MENU_ITEM_1_DESC "Pause, pen up"
+  #define MAIN_MENU_ITEM_1_GCODE "M25\nM280 P0 S90"
 
-  #define MAIN_MENU_ITEM_2_DESC "Go to start mark"
-  #define MAIN_MENU_ITEM_2_GCODE "M280 P0 S90\nG0 X0 Y400 F2400"
+  #define MAIN_MENU_ITEM_2_DESC "Resume, pen down"
+  #define MAIN_MENU_ITEM_2_GCODE "M280 P0 S50\nM24"
 
-  #define MAIN_MENU_ITEM_3_DESC "Motors off"
-  #define MAIN_MENU_ITEM_3_GCODE "M84"
+  #define MAIN_MENU_ITEM_3_DESC "Resume, pen up"
+  #define MAIN_MENU_ITEM_3_GCODE "M24"
+
+  #define MAIN_MENU_ITEM_4_DESC "Pen up"
+  #define MAIN_MENU_ITEM_4_GCODE "M280 P0 S90"
+
+  #define MAIN_MENU_ITEM_5_DESC "Pen down"
+  #define MAIN_MENU_ITEM_5_GCODE "M280 P0 S50"
 #endif
 
 // @section custom config menu
 
 // Custom Menu: Configuration Menu
-//#define CUSTOM_MENU_CONFIG
+#define CUSTOM_MENU_CONFIG
 #if ENABLED(CUSTOM_MENU_CONFIG)
-  //#define CUSTOM_MENU_CONFIG_TITLE "Custom Commands"
-  #define CUSTOM_MENU_CONFIG_SCRIPT_DONE "M117 Wireless Script Done"
-  #define CUSTOM_MENU_CONFIG_SCRIPT_AUDIBLE_FEEDBACK
-  //#define CUSTOM_MENU_CONFIG_SCRIPT_RETURN  // Return to status screen after a script
+  #define CUSTOM_MENU_CONFIG_TITLE "Set up"
+  #define CUSTOM_MENU_CONFIG_SCRIPT_DONE "M117 Done"
+  #define CUSTOM_MENU_CONFIG_SCRIPT_RETURN    // Return to status screen after a script
   #define CUSTOM_MENU_CONFIG_ONLY_IDLE        // Only show custom menu when the machine is idle
 
-  #define CONFIG_MENU_ITEM_1_DESC "Wifi ON"
-  #define CONFIG_MENU_ITEM_1_GCODE "M118 [ESP110] WIFI-STA pwd=12345678"
-  //#define CONFIG_MENU_ITEM_1_CONFIRM        // Show a confirmation dialog before this action
-  //#define CONFIG_MENU_ITEM_1_IMMEDIATE      // Skip the queue and execute immediately. Rarely needed.
+  // There are no homing switches. Hang the bot with its pen on the start mark
+  // (centred between the pins, 350 mm below them) and pick this before a drawing.
+  #define CONFIG_MENU_ITEM_1_DESC "Pen is at start mark"
+  #define CONFIG_MENU_ITEM_1_GCODE "G92 X0 Y400"
+  #define CONFIG_MENU_ITEM_1_CONFIRM
 
-  #define CONFIG_MENU_ITEM_2_DESC "Bluetooth ON"
-  #define CONFIG_MENU_ITEM_2_GCODE "M118 [ESP110] BT pwd=12345678"
-  //#define CONFIG_MENU_ITEM_2_CONFIRM
-  //#define CONFIG_MENU_ITEM_2_IMMEDIATE
+  #define CONFIG_MENU_ITEM_2_DESC "Go to start mark"
+  #define CONFIG_MENU_ITEM_2_GCODE "M280 P0 S90\nG0 X0 Y400 F2400"
 
-  //#define CONFIG_MENU_ITEM_3_DESC "Radio OFF"
-  //#define CONFIG_MENU_ITEM_3_GCODE "M118 [ESP110] OFF pwd=12345678"
-  //#define CONFIG_MENU_ITEM_3_CONFIRM
-  //#define CONFIG_MENU_ITEM_3_IMMEDIATE
-
-  //#define CONFIG_MENU_ITEM_4_DESC "Wifi ????"
-  //#define CONFIG_MENU_ITEM_4_GCODE "M118 ????"
-  //#define CONFIG_MENU_ITEM_4_CONFIRM
-  //#define CONFIG_MENU_ITEM_4_IMMEDIATE
-
-  //#define CONFIG_MENU_ITEM_5_DESC "Wifi ????"
-  //#define CONFIG_MENU_ITEM_5_GCODE "M118 ????"
-  //#define CONFIG_MENU_ITEM_5_CONFIRM
-  //#define CONFIG_MENU_ITEM_5_IMMEDIATE
+  #define CONFIG_MENU_ITEM_3_DESC "Motors off"
+  #define CONFIG_MENU_ITEM_3_GCODE "M84"
 #endif
 
 // @section custom buttons

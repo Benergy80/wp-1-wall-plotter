@@ -25,7 +25,10 @@ Marlin 2.1.3, polargraph kinematics, for the UltiMachine Mini-Rambo 1.3a.
 | Encoder | board defaults | A on pin 14 (P2-5), B on pin 72 (P2-3), switch on pin 9 (P1-2) |
 | SDSUPPORT | on | microSD breakout on P2: MISO 1, SCK 2, CS 4, MOSI 6. SD_DETECT_PIN is -1 |
 | PEN_UP_DOWN_MENU | on | pen up and down from the wheel |
-| CUSTOM_MENU_MAIN | "Set up" | Pen is at start mark (G92 X0 Y400), Go to start mark, Motors off |
+| CUSTOM_MENU_MAIN | "Pause and pen" | Pause, pen up (M25 then M280 S90); Resume, pen down; Resume, pen up; Pen up; Pen down. Shown while drawing |
+| CUSTOM_MENU_CONFIG | "Set up" | Under Configuration, idle only: Pen is at start mark (G92 X0 Y400), Go to start mark, Motors off |
+| EVENT_GCODE_SD_ABORT | M280 P0 S90 | Stop lifts the pen. The example's G28XY would home with no switches |
+| DEFAULT_STEPPER_TIMEOUT_SEC | 0 | motors keep holding the bot through a pause |
 | PWM_MOTOR_CURRENT | 700 mA | 1 A motors |
 | EEPROM_SETTINGS | on | M500 keeps the wall size |
 
@@ -35,7 +38,7 @@ The ESP32 runs [ESP3D](https://esp3d.io/ESP3D/Version_2.1.X/installation/configu
 
 ## Drawing from the card
 
-Copy G-code files to the microSD card. Hang the bot with its pen on the start mark (centred between the pins, 350 mm below them), choose Set up > Pen is at start mark, then pick a file from the card menu.
+Copy G-code files to the microSD card. Hang the bot with its pen on the start mark (centred between the pins, 350 mm below them), choose Configuration > Set up > Pen is at start mark, then pick a file from the card menu.
 
 ## First run, over USB at 250000 baud
 
@@ -46,5 +49,6 @@ Copy G-code files to the microSD card. Hang the bot with its pen on the start ma
 
 - Do not send G28. There are no switches, so the motors would wind the belts to the end.
 - If a motor runs the wrong way, turn its plug round or flip INVERT_X_DIR / INVERT_Y_DIR.
-- If the steppers time out (2 minutes idle) the bot can slip; set the position again with G92.
+- The pen scripts use S90 for up and S50 for down. Change them in `Configuration_adv.h` to the angles your servo needs, and use the same angles in your G-code.
+- Marlin's own Pause Print menu item and a plain M25 do not lift the pen. Use Pause and pen > Pause, pen up.
 - The Z socket stays empty. The example keeps a Z axis and this config leaves it alone.
