@@ -61,6 +61,12 @@ Needs the `cad` tool from [text-to-cad](https://github.com/earthtojake/text-to-c
     cad run cad/assembly.py
     cad model export <id> site/models/bot.glb
 
+## Licence
+
+The housing design, print files, CAD source and portal are licensed [CC BY-NC 4.0](LICENSE): share and adapt with credit to ChiLab+Burtonwood, not for commercial use.
+
+Two parts carry their own licences: the files in `firmware/` are derived from Marlin and stay under GPL-3.0, and `site/vendor/` is three.js under MIT.
+
 ## Credits and sources
 
 - Layout and concept follow Mural by Nik Ivanov (CC BY-NC 4.0). The housing geometry here is new.
