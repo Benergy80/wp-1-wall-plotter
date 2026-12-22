@@ -1,6 +1,6 @@
-# wp-1 wall plotter
+# wp-2 wall plotter
 
-A hanging pen plotter in the style of [Mural](https://getmural.me), rebuilt around an UltiMachine Mini-Rambo 1.3a. The bot climbs two belts pinned to the wall, carries its own board and motors, and lifts the pen with a servo.
+A hanging pen plotter in the style of [Mural](https://getmural.me), rebuilt around an UltiMachine Mini-Rambo 1.3a. The bot climbs two belts pinned to the wall, carries its own board and motors, and lifts the pen with a servo. Drawings live on a microSD card: turn the wheel to scroll the list on the screen, press to draw.
 
 ChiLab+Burtonwood.
 
@@ -10,7 +10,12 @@ ChiLab+Burtonwood.
 |---|---|
 | ![angle](docs/angle.png) | ![signature](docs/signature.png) |
 
-**Status: draft 1.** The housing is checked for collisions in CAD and the firmware compiles. Nothing has been printed, wired or flashed yet.
+**Status: version 2, untested.** The housing is checked for collisions in CAD and the firmware compiles. Nothing has been printed, wired or flashed yet.
+
+## Versions
+
+- **wp-2** (this folder): adds a 1.3 inch screen, an encoder wheel and a microSD reader, so the bot draws without a computer.
+- **wp-1**: the first version, driven over USB. Kept whole in [`versions/wp-1`](versions/wp-1) and as the git tag `wp-1`. [Its portal](https://benergy80.github.io/wp-1-wall-plotter/versions/wp-1/site/).
 
 ## What is here
 
@@ -39,22 +44,24 @@ Then open http://127.0.0.1:8796
 | Cover, two colours | 1 | `print/cover_two_colour.3mf` (or `cover_body.stl` + `cover_inlay.stl`) |
 | Pen sleeve | 1 | `print/pen_sleeve.stl` |
 | Lift arm | 1 | `print/lift_arm.stl` |
+| Wheel | 1 | `print/wheel.stl` |
 | Foot | 4 | `print/foot.stl` |
 
-The cover prints face down. Its inlay body takes the same filament as the pen sleeve. The pen sleeve needs a little support under its tab and thumbscrew boss.
+The cover prints face down. Its inlay body takes the same filament as the pen sleeve and the wheel. The pen sleeve needs a little support under its tab and thumbscrew boss.
 
 ## Bought parts
 
-Mini-Rambo 1.3a, two NEMA 17 pancake steppers (1 A), two 16-tooth GT2 pulleys (5 mm bore), two 623ZZ bearings, GT2 belt, MG90S servo, USB-C PD trigger module (20 V) and charger, M3 screws and heat-set inserts, a Crayola broad-line marker. Quantities and screw lengths are in the portal's parts list.
+Mini-Rambo 1.3a, two NEMA 17 pancake steppers (1 A), two 16-tooth GT2 pulleys (5 mm bore), two 623ZZ bearings, GT2 belt, MG90S servo, 1.3 inch I2C OLED (SH1106), EC11 rotary encoder, 5 V microSD breakout, USB-C PD trigger module (20 V) and charger, M3 screws and heat-set inserts, a Crayola broad-line marker. Quantities and screw lengths are in the portal's parts list.
 
 ## Firmware
 
-`firmware/README.md` has the settings and the first-run commands. There are no homing switches: position is set with `G92`, and `G28` must not be sent.
+`firmware/README.md` has the settings and the first-run commands. There are no homing switches: position is set from the Set up menu (or `G92`), and `G28` must not be sent.
 
 ## To settle before building
 
 - The motor shaft length (22 mm assumed) and the marker diameter (16.5 mm bore) need measuring.
-- The servo signal pin (P1 pin 2, Arduino pin 9) is from the board's published pin table. The 5 V and ground pins on that header need checking with a meter.
+- Signal pins on the P1, P2 and P3 headers are from the board's published pin table. The 5 V and ground pins need checking with a meter.
+- The screen and card-reader rails assume a 36 × 34 mm screen board and a 24 × 42 mm reader; measure the ones you buy.
 - Motor direction, servo angles and motor current are set on the bench.
 
 ## Rebuilding the CAD

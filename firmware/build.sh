@@ -8,4 +8,4 @@ fi
 cp config/Configuration.h config/Configuration_adv.h Marlin-2.1.3/Marlin/
 cd Marlin-2.1.3
 uvx platformio run -e rambo "$@"      # add: -t upload   to flash over USB
-cp .pio/build/rambo/firmware.hex ../wall-plotter-minirambo.hex
+cp .pio/build/rambo/firmware.hex ../wp-2-minirambo.hex

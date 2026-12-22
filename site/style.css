@@ -8,6 +8,7 @@ nav{width:232px;flex:none;border-right:1px solid var(--line);padding:30px 18px;p
 nav a{color:var(--ink);text-decoration:none;padding:8px 10px;border-radius:7px;font-size:15px}
 nav a:hover{background:#efece5}
 nav a.on{background:var(--ink);color:#fff}
+nav a.other{margin-top:14px;font-size:13.5px;color:var(--soft)}
 .navnote{margin:auto 10px 0;font-size:12.5px;color:var(--soft)}
 main{flex:1;min-width:0;padding:38px 44px 80px;max-width:1320px}
 .page{display:none}

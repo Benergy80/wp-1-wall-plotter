@@ -10,7 +10,8 @@ CORNER_R = 3.0
 
 # cover
 COVER_WALL = 2.0
-COVER_TOP = 60.0                      # outside; inside ceiling is COVER_TOP - COVER_WALL
+COVER_TOP = 66.0                      # outside; inside ceiling is COVER_TOP - COVER_WALL.
+                                      # 6 mm deeper than wp-1: the screen, wheel and card reader live in that layer
 
 # motors / pulleys (pulley axis spacing 90, close to Mural's 89.5)
 MOTOR_X = 45.0
@@ -28,15 +29,15 @@ BOARD_Y0 = -138.0                      # bottom (USB) edge of the board
 STANDOFF_H = 5.0
 BOARD_Z = DECK_TOP + STANDOFF_H
 
-# one M3x40 per corner, from the face: cover column, deck, then an insert in the top of the foot
+# one M3x45 per corner, from the face: cover column, deck, then an insert in the top of the foot
 COLUMN_D = 8.6
-BOLT_HEAD_Z = 56.5                     # underside of the bolt head, in a counterbore in the face
+BOLT_HEAD_Z = 62.5                     # underside of the bolt head, in a counterbore in the face
 FEET = ((28.0, 52.2), (-28.0, 52.2), (31.0, -143.0), (-31.0, -143.0))
 FOOT_D = 12.0
 
 # pen lift
 SLEEVE_OD, SLEEVE_ID = 22.0, 16.5
-SLEEVE_Z0, SLEEVE_Z1 = 8.0, 72.0       # pen down
+SLEEVE_Z0, SLEEVE_Z1 = 8.0, 78.0       # pen down
 TOWER_OD, TOWER_TOP = 28.0, 52.0
 TAB_X = (-8.0, -4.0)
 SERVO_AXIS_Y, SERVO_AXIS_Z = 30.5, 37.1
@@ -56,3 +57,12 @@ M3_CLEAR = 3.4
 def board_xy(xb, yb):
     """Gerber coordinates (mm) -> bot frame. Board is portrait, USB edge down, parts facing out."""
     return (-(yb - 60.5), (xb - 25.0) + BOARD_Y0)
+
+
+# wp-2: screen, wheel and card reader, all hung under the cover ceiling
+OLED_XY = (8.0, -86.0)                 # centre of a 1.3 inch I2C OLED module
+OLED_PCB = (36.0, 34.0)
+OLED_WINDOW = (30.0, 16.0)             # opening, 1 mm above the module centre
+WHEEL_XY = (-25.5, -114.0)             # EC11 encoder, shaft through the face
+SD_X = (-17.0, 7.0)                    # microSD breakout, card slot in the bottom wall
+SD_LEN = 42.0

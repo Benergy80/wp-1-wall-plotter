@@ -146,7 +146,7 @@
 //#define BLUETOOTH
 
 // Name displayed in the LCD "Ready" message and Info menu
-#define CUSTOM_MACHINE_NAME "Wall plotter"
+#define CUSTOM_MACHINE_NAME "wp-2"
 //#define CONFIGURABLE_MACHINE_NAME // Add G-code M550 to set/report the machine name
 
 // Printer's unique ID, used by some programs to differentiate between machines.
@@ -1040,7 +1040,7 @@
 #if ENABLED(POLARGRAPH)
   #define POLARGRAPH_MAX_BELT_LEN  1700.0 // (mm) Belt length at full extension. Override with M665 H.
   #define DEFAULT_SEGMENTS_PER_SECOND 5   // Move segmentation based on duration
-  //#define PEN_UP_DOWN_MENU              // Add "Pen Up" and "Pen Down" to the MarlinUI menu
+  #define PEN_UP_DOWN_MENU                // Add "Pen Up" and "Pen Down" to the MarlinUI menu
 #endif
 
 // @section pancakebot
@@ -2822,7 +2822,7 @@
  * SD Card support is disabled by default. If your controller has an SD slot,
  * you must uncomment the following option or it won't work.
  */
-//#define SDSUPPORT
+#define SDSUPPORT
 
 /**
  * SD CARD: ENABLE CRC
@@ -3327,6 +3327,8 @@
 // SSD1306 OLED full graphics generic display
 //
 //#define U8GLIB_SSD1306
+#define U8GLIB_SH1106   // 1.3 inch I2C OLED on SDA/SCL (P3 pins 8 and 6), with a separate rotary encoder and SD breakout
+#define SD_DETECT_PIN -1 // the SD breakout has no card-detect line
 
 //
 // SAV OLEd LCD module support using either SSD1306 or SH1106 based LCD modules
@@ -3927,7 +3929,7 @@
  * Set to 0 to turn off servo support.
  */
 #define NUM_SERVOS 1
-#define SERVO0_PIN 9  // P1 header pin 2. The Mini-Rambo pin map has no servo pin of its own.
+#define SERVO0_PIN 16 // P3 header pin 3. Pin 9 (P1 pin 2) now belongs to the wheel's push switch.
 //  // Note: Servo index starts with 0 for M280-M282 commands
 
 // (ms) Delay before the next move will start, to give the servo time to reach its target angle.

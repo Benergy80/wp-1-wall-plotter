@@ -140,6 +140,48 @@ def marker():
     return m
 
 
+@model
+def oled():
+    """1.3 inch I2C OLED module (SH1106), glass against the cover ceiling."""
+    ceil = S.COVER_TOP - S.COVER_WALL
+    x, y = S.OLED_XY
+    w, h = S.OLED_PCB
+    pcb = box(x - w / 2, x + w / 2, y - h / 2, y + h / 2, ceil - 3.2, ceil - 1.6)
+    pcb.label, pcb.color = "oled_pcb", "#1c3f7a"
+    glass = box(x - 17, x + 17, y - 10, y + 12, ceil - 1.6, ceil)
+    glass.label, glass.color = "oled_glass", "#0c0d10"
+    return bd.Compound(children=[pcb, glass], label="oled")
+
+
+@model
+def encoder():
+    """EC11 rotary encoder with push switch, panel-mounted through the face."""
+    ceil = S.COVER_TOP - S.COVER_WALL
+    x, y = S.WHEEL_XY
+    body = box(x - 6, x + 6, y - 6, y + 6, ceil - 6.5, ceil)
+    body.label, body.color = "encoder_body", "#3a3d42"
+    bush = cyl(x, y, ceil, ceil + 7, 7)
+    bush.label, bush.color = "encoder_bushing", "#c9ccd1"
+    shaft = cyl(x, y, ceil + 7, ceil + 13.9, 6)
+    shaft.label, shaft.color = "encoder_shaft", "#c9ccd1"
+    return bd.Compound(children=[body, bush, shaft], label="encoder")
+
+
+@model
+def sd_module():
+    """5 V microSD breakout, card slot at the bottom wall."""
+    ceil = S.COVER_TOP - S.COVER_WALL
+    y0 = S.TRAY[2] + S.COVER_WALL
+    pcb = box(S.SD_X[0], S.SD_X[1], y0, y0 + S.SD_LEN, ceil - 1.6, ceil)
+    pcb.label, pcb.color = "sd_pcb", "#1c3f7a"
+    sx = sum(S.SD_X) / 2
+    sock = box(sx - 7, sx + 7, y0, y0 + 15, ceil - 3.6, ceil - 1.6)
+    sock.label, sock.color = "sd_socket", "#b9bcc0"
+    card = box(sx - 5.5, sx + 5.5, y0 - 4.5, y0 + 10.5, ceil - 3.1, ceil - 2.1)
+    card.label, card.color = "sd_card", "#16161a"
+    return bd.Compound(children=[pcb, sock, card], label="sd_module")
+
+
 if __name__ == "__main__":
-    for m in (mini_rambo, stepper, pulley, idler, servo, pd_trigger, marker):
+    for m in (mini_rambo, stepper, pulley, idler, servo, pd_trigger, marker, oled, encoder, sd_module):
         m()

@@ -87,6 +87,19 @@ def label(text, x, y, size, bold=False, left=False):
     return bd.Pos(x, y, S.COVER_TOP - 0.4) * bd.extrude(t, 0.6)
 
 
+def rails(x0, x1, y0, y1, ceil, pcb_z):
+    """Two ribs with lips, hanging from the cover ceiling, that a board slides between along y."""
+    r = box(x0 - 1.5, x0 - 0.3, y0, y1, ceil - pcb_z - 1.0, ceil) + box(x1 + 0.3, x1 + 1.5, y0, y1, ceil - pcb_z - 1.0, ceil)
+    r += box(x0 - 0.3, x0 + 0.9, y0, y1, ceil - pcb_z - 1.0, ceil - pcb_z - 0.1)
+    r += box(x1 - 0.9, x1 + 0.3, y0, y1, ceil - pcb_z - 1.0, ceil - pcb_z - 0.1)
+    return r
+
+
+def frame(x, y, w, hgt, width=0.8):
+    z = S.COVER_TOP - 0.4
+    return box(x - w / 2, x + w / 2, y - hgt / 2, y + hgt / 2, z, z + 0.6) - box(x - w / 2 + width, x + w / 2 - width, y - hgt / 2 + width, y + hgt / 2 - width, z - 1, z + 2)
+
+
 def ring(x, y, d, width=0.8):
     z = S.COVER_TOP - 0.4
     return cyl(x, y, z, z + 0.6, d + width) - cyl(x, y, z - 1, z + 2, d - width)
@@ -112,6 +125,14 @@ def cover_solids():
         lip = (xe - 0.3, xe + 0.9) if s < 0 else (xe - 0.9, xe + 0.3)
         shell += box(lip[0], lip[1], y0, y1, ceil - 2.6, ceil - 1.7)
 
+    # rails for the card reader (slides in from above the board, card slot in the bottom wall)
+    shell += rails(S.SD_X[0], S.SD_X[1], y0, y0 + S.SD_LEN, ceil, pcb_z=1.6)
+    # rails and an end stop for the screen: glass against the ceiling, board under it
+    ox, oy = S.OLED_XY
+    hw, hh = S.OLED_PCB[0] / 2, S.OLED_PCB[1] / 2
+    shell += rails(ox - hw, ox + hw, oy - hh, oy + hh, ceil, pcb_z=3.2)
+    shell += box(ox - 12, ox + 12, oy + hh + 0.2, oy + hh + 1.4, ceil - 3.2, ceil)
+
     for x, y in S.FEET:                                                             # bolts show on the face
         shell -= cyl(x, y, T - 1, S.COVER_TOP + 1, S.M3_CLEAR)
         shell -= cyl(x, y, S.BOLT_HEAD_Z, S.COVER_TOP + 1, 6.2)
@@ -126,16 +147,23 @@ def cover_solids():
     shell -= box(-12.5, 5.5, yb - 1, yb + w + 1, S.BOARD_Z, S.BOARD_Z + 16)         # USB-B
     cx = sum(S.PD_X) / 2
     shell -= box(cx - 5, cx + 5, yb - 1, yb + w + 1, ceil - 5.2, ceil - 1.4)        # USB-C
-    for i in range(6):                                                              # dot grid over the drivers
-        for j in range(10):
-            shell -= cyl(8 + i * 4, -116 + j * 4, ceil - 1, S.COVER_TOP + 1, 2.2)
+    for i in range(5):                                                              # dot grid vent
+        for j in range(4):
+            shell -= cyl(10 + i * 4, -121 + j * 4, ceil - 1, S.COVER_TOP + 1, 2.2)
+    ww, wh = S.OLED_WINDOW
+    shell -= box(ox - ww / 2, ox + ww / 2, oy + 1 - wh / 2, oy + 1 + wh / 2, ceil - 1, S.COVER_TOP + 1)   # screen
+    shell -= cyl(*S.WHEEL_XY, ceil - 1, S.COVER_TOP + 1, 7.3)                       # encoder bushing
+    sx = sum(S.SD_X) / 2
+    shell -= box(sx - 6.5, sx + 6.5, yb - 1, yb + w + 1, ceil - 4.0, ceil - 1.4)    # microSD card
     # everything printed in the second colour: lettering, rings, panel line, signature
     marks = box(-37, 37, -26.4, -25.6, S.COVER_TOP - 0.4, S.COVER_TOP + 1)
-    marks += ring(-S.MOTOR_X, 0, 21.5) + ring(S.MOTOR_X, 0, 21.5) + ring(0, 0, 35.5, 1.2)
-    for m in (label("wp-1", -33, -110, 11, bold=True, left=True),
-              label("wall plotter", -33, -121, 4.0, bold=True, left=True),
-              label("polargraph  mini-rambo", -33, -127.5, 4.0, bold=True, left=True),
-              label("usb", -3.5, -143.5, 4.0, bold=True),
+    marks += ring(-S.MOTOR_X, 0, 21.5) + ring(S.MOTOR_X, 0, 21.5) + ring(0, 0, 35.5, 1.2) + ring(*S.WHEEL_XY, 30.5)
+    marks += frame(ox, oy + 1, ww + 4, wh + 4)
+    for m in (label("wp-2", -33, -44, 11, bold=True, left=True),
+              label("wall plotter", -33, -55, 4.0, bold=True, left=True),
+              label("polargraph  mini-rambo", -33, -61.5, 4.0, bold=True, left=True),
+              label("usb  sd", -5, -143.5, 4.0, bold=True),
+              label("file", S.WHEEL_XY[0], S.WHEEL_XY[1] - 19.5, 4.0, bold=True),
               label("pwr 20v", cx + 1, -143.5, 4.0, bold=True),
               label("left", -S.MOTOR_X, -17, 4.0, bold=True),
               label("right", S.MOTOR_X, -17, 4.0, bold=True),
@@ -151,7 +179,7 @@ def signature():
     """The edition signature, 0.6 mm into the right side wall, reading bottom to top like a spine."""
     t = bd.Text(SIGNATURE, font_size=6.5, font="Arial", font_style=bd.FontStyle.BOLD)
     x = S.TRAY[1]
-    plane = bd.Plane(origin=(x - 0.6, (S.TRAY[2] - 23) / 2, 46), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
+    plane = bd.Plane(origin=(x - 0.6, (S.TRAY[2] - 23) / 2, 48), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
     return plane * bd.extrude(t, 1.0)
 
 
@@ -218,6 +246,24 @@ def lift_arm():
 
 
 @model
+def wheel():
+    """Thumb wheel for the encoder: turn to scroll the file list, press to choose. Prints in the inlay colour."""
+    x, y = S.WHEEL_XY
+    z0 = S.COVER_TOP + 0.6
+    body = cyl(x, y, z0, z0 + 13, 26)
+    body = bd.chamfer(body.edges().group_by(bd.Axis.Z)[-1], 1.2)
+    for i in range(24):                                              # grip flutes round the rim
+        a = math.radians(i * 15)
+        body -= cyl(x + 13.3 * math.cos(a), y + 13.3 * math.sin(a), z0 + 1.5, z0 + 14, 1.8)
+    body -= cyl(x, y, z0 - 1, z0 + 5, 15)                            # clears the bushing nut
+    bore = cyl(x, y, z0 + 4, z0 + 11.5, 6.2) - box(x - 4, x + 4, y + 1.6, y + 4, z0 + 4, z0 + 12)   # D shaft, flat 4.6
+    body -= bore
+    body.label = "wheel"
+    body.color = ORANGE
+    return body
+
+
+@model
 def foot():
     """Stands the deck off the wall. The corner bolt threads into an insert in its top."""
     body = bd.Cylinder(S.FOOT_D / 2, S.DECK_Z0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
@@ -238,3 +284,4 @@ if __name__ == "__main__":
     pen_sleeve()
     lift_arm()
     foot()
+    wheel()
