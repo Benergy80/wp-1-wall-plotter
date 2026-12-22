@@ -81,7 +81,7 @@ const STEPS = [
     cam: [[0, -70, 36], [60, 400, 230]] },
   { title: 'Fit out the cover', needs: 'PD trigger, 18 AWG wire, screen, encoder and nut, card reader, Wi-Fi board, level shifter, 17 jumpers',
     text: 'Turn the cover over. Slide the power trigger (set to 20 V, wires soldered on), the card reader and the screen along their rails, and the Wi-Fi board into its corner clips with the antenna end away from the pen. Push the encoder through its hole from inside and tighten its nut on the face. Put jumpers on all four before the cover goes on, with the level shifter in the receive wire of the Wi-Fi board.',
-    cam: [[10, -115, 150], [150, 130, 330]] },
+    cam: [[170, -45, 25], [30, 380, 230]] },
   { title: 'Cover and feet', needs: '4 feet, 4 × M3 × 45',
     text: 'Screw the power wires into the PWR IN plug, minus and plus as printed on the board, and push the plug home. Plug the screen, wheel, card reader and Wi-Fi jumpers onto P1, P2 and P3. Lower the cover and hold a foot under each corner. One bolt goes down through the face at each corner, through the deck, into the foot.',
     cam: [[0, -45, 30], [220, 250, 380]] },
@@ -111,18 +111,19 @@ const STAGES = {
   mini_rambo: [{ s: 5, from: Z(90) }],
   board_screws: [{ s: 5, from: Z(70), d: 1.1 }],
   wire_left: [{ s: 6, draw: true }], wire_right: [{ s: 6, draw: true, d: .8 }], wire_servo: [{ s: 6, draw: true, d: 1.6 }],
-  cover: [{ s: 7, from: Z(120), to: Z(120) }, { s: 8, from: Z(120), d: 1.6 }],
-  pd_trigger: [{ s: 7, from: [0, 70, 120], to: Z(120), d: .5 }, { s: 8, from: Z(120), d: 1.6 }],
-  oled: [{ s: 7, from: [0, 60, 120], to: Z(120), d: 1.3 }, { s: 8, from: Z(120), d: 1.6 }],
-  sd_module: [{ s: 7, from: [0, 70, 120], to: Z(120), d: .9 }, { s: 8, from: Z(120), d: 1.6 }],
-  encoder: [{ s: 7, from: Z(70), to: Z(120), d: 1.8 }, { s: 8, from: Z(120), d: 1.6 }],
-  esp32: [{ s: 7, from: [0, -50, 120], to: Z(120), d: 2.2 }, { s: 8, from: Z(120), d: 1.6 }],
-  wire_power: [{ s: 8, draw: true }], wire_oled: [{ s: 8, draw: true, d: .3 }], wire_wheel: [{ s: 8, draw: true, d: .6 }], wire_sd: [{ s: 8, draw: true, d: .9 }], wire_esp: [{ s: 8, draw: true, d: 1.2 }],
+  // step 8 shows the cover turned over on the bench (see coverGroup), so these slide in its own frame, where -z is up
+  cover: [{ s: 7, from: Z(0) }],
+  pd_trigger: [{ s: 7, from: [0, 45, -30], d: .5 }],
+  oled: [{ s: 7, from: [0, -45, -30], d: 1.5 }],
+  sd_module: [{ s: 7, from: [0, 45, -30], d: 1.0 }],
+  encoder: [{ s: 7, from: Z(-70), d: 2.0 }],
+  esp32: [{ s: 7, from: [0, -45, -30], d: 2.5 }],
+  wire_power: [{ s: 8, draw: true, d: 2.0 }], wire_oled: [{ s: 8, draw: true, d: 2.2 }], wire_wheel: [{ s: 8, draw: true, d: 2.4 }], wire_sd: [{ s: 8, draw: true, d: 2.6 }], wire_esp: [{ s: 8, draw: true, d: 2.8 }],
   wheel: [{ s: 9, from: Z(60), d: 2.0 }],
-  foot_1: [{ s: 8, from: Z(-80), d: 2.6 }], foot_2: [{ s: 8, from: Z(-80), d: 2.6 }],
-  foot_3: [{ s: 8, from: Z(-80), d: 2.6 }], foot_4: [{ s: 8, from: Z(-80), d: 2.6 }],
-  inserts_feet: [{ s: 8, from: Z(-80), d: 2.6 }],
-  foot_bolts: [{ s: 8, from: Z(70), d: 3.4 }],
+  foot_1: [{ s: 8, from: Z(-80), d: 3.6 }], foot_2: [{ s: 8, from: Z(-80), d: 3.6 }],
+  foot_3: [{ s: 8, from: Z(-80), d: 3.6 }], foot_4: [{ s: 8, from: Z(-80), d: 3.6 }],
+  inserts_feet: [{ s: 8, from: Z(-80), d: 3.6 }],
+  foot_bolts: [{ s: 8, from: Z(70), d: 4.4 }],
   marker: [{ s: 9, from: Z(170) }],
   thumbscrew: [{ s: 9, from: [45, 0, 0], d: 1.2 }],
 };
@@ -294,6 +295,11 @@ const BELT_TOTAL = 1400, BELT_Z = 38.5, PULLEY_R = 5.1, PULLEY_X = 45;
 // =====================================================================
 const bot = new THREE.Group();
 scene.add(bot);
+// the cover and everything hung inside it move as one, so the build steps can turn it over
+const coverGroup = new THREE.Group();
+bot.add(coverGroup);
+const IN_COVER = new Set(['cover', 'pd_trigger', 'oled', 'sd_module', 'encoder', 'esp32']);
+const FLIP_STEP = 7, COVER_TOP = 66, FLIPPED_AT = new THREE.Vector3(170, -91, COVER_TOP);
 const reg = {};         // name -> { o, home, wire }
 const meshesOf = {};    // name -> meshes, for highlighting
 const ARM_PIVOT = new THREE.Vector3(0, 30.5, 37.1), PEN_TRAVEL = 6.8;
@@ -374,7 +380,7 @@ new GLTFLoader().load('models/bot.glb', (g) => {
       child.position.copy(ARM_PIVOT).negate();
       armPivot.add(child);
       register(name, armPivot);
-    } else register(name, child);
+    } else register(name, child, IN_COVER.has(name) ? coverGroup : bot);
   }
   addHardware();
   ready = true;
@@ -621,6 +627,13 @@ function frame() {
       if (r.wire) r.o.traverse(m => { if (m.isMesh) m.geometry.setDrawRange(0, Math.floor(m.userData.count * drawn / 3) * 3); });
     }
     armPivot.rotation.x = -lift * 36 * Math.PI / 180;
+    // cover turned over beside the chassis for the fit-out step, then swung back on in the next one
+    let flip = 0, hop = 0;
+    if (building && step === FLIP_STEP) flip = 1;
+    else if (building && step === FLIP_STEP + 1) { const u = ease(stepT / 1.8); flip = 1 - u; hop = Math.sin(Math.PI * u) * 150; }
+    coverGroup.rotation.x = Math.PI * flip;
+    coverGroup.position.copy(FLIPPED_AT).multiplyScalar(flip);
+    coverGroup.position.z += hop;
   }
 
   if (onWall) {
