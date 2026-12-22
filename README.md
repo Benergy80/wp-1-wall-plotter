@@ -23,7 +23,10 @@ ChiLab+Burtonwood.
 
 ## The portal
 
-    cd site
+Online: https://benergy80.github.io/wp-1-wall-plotter/
+
+Or locally, from the repo root:
+
     python3 -m http.server 8796 --bind 127.0.0.1
 
 Then open http://127.0.0.1:8796

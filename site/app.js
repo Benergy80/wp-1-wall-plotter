@@ -139,10 +139,10 @@ for (const g of PARTS) {
 // =====================================================================
 $('filesTable').innerHTML = '<tr><th>Part</th><th>Pieces</th><th>For the slicer</th><th>For CAD</th></tr>' +
   [['Chassis', 1, 'chassis'], ['Pen sleeve', 1, 'pen_sleeve'], ['Lift arm', 1, 'lift_arm'], ['Foot', 4, 'foot']]
-    .map(([n, q, f]) => `<tr><td>${n}</td><td>${q}</td><td><a href="print/${f}.stl" download>${f}.stl</a></td><td><a href="print/${f}.step" download>${f}.step</a></td></tr>`).join('') +
-  '<tr><td>Cover, both colours, face down</td><td>1</td><td><a href="print/cover_two_colour.3mf" download>cover_two_colour.3mf</a></td><td><a href="print/cover.step" download>cover.step</a></td></tr>' +
-  '<tr><td>Cover, colours as separate files</td><td></td><td><a href="print/cover_body.stl" download>cover_body.stl</a> &nbsp; <a href="print/cover_inlay.stl" download>cover_inlay.stl</a></td><td></td></tr>' +
-  '<tr><td>Whole bot</td><td></td><td></td><td><a href="print/bot_assembly.step" download>bot_assembly.step</a></td></tr>';
+    .map(([n, q, f]) => `<tr><td>${n}</td><td>${q}</td><td><a href="../print/${f}.stl" download>${f}.stl</a></td><td><a href="../print/${f}.step" download>${f}.step</a></td></tr>`).join('') +
+  '<tr><td>Cover, both colours, face down</td><td>1</td><td><a href="../print/cover_two_colour.3mf" download>cover_two_colour.3mf</a></td><td><a href="../print/cover.step" download>cover.step</a></td></tr>' +
+  '<tr><td>Cover, colours as separate files</td><td></td><td><a href="../print/cover_body.stl" download>cover_body.stl</a> &nbsp; <a href="../print/cover_inlay.stl" download>cover_inlay.stl</a></td><td></td></tr>' +
+  '<tr><td>Whole bot</td><td></td><td></td><td><a href="../print/bot_assembly.step" download>bot_assembly.step</a></td></tr>';
 
 // =====================================================================
 // Wiring diagram
