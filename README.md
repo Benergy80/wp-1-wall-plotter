@@ -1,0 +1,69 @@
+# wp-1 wall plotter
+
+A hanging pen plotter in the style of [Mural](https://getmural.me), rebuilt around an UltiMachine Mini-Rambo 1.3a. The bot climbs two belts pinned to the wall, carries its own board and motors, and lifts the pen with a servo.
+
+ChiLab+Burtonwood.
+
+![front](docs/front.png)
+
+| | |
+|---|---|
+| ![angle](docs/angle.png) | ![signature](docs/signature.png) |
+
+**Status: draft 1.** The housing is checked for collisions in CAD and the firmware compiles. Nothing has been printed, wired or flashed yet.
+
+## What is here
+
+| Folder | Contents |
+|---|---|
+| `print/` | STL and STEP for every printed part, the two-colour cover as a 3MF, and the whole bot as STEP |
+| `cad/` | build123d source. Every dimension is in `spec.py` |
+| `firmware/` | Marlin 2.1.3 config for the Mini-Rambo in polargraph mode, a compiled `.hex`, and `build.sh` |
+| `site/` | The build portal: wall simulator, parts list, wiring diagram, animated build steps, firmware notes |
+
+## The portal
+
+    cd site
+    python3 -m http.server 8796 --bind 127.0.0.1
+
+Then open http://127.0.0.1:8796
+
+## Printed parts
+
+| Part | Pieces | File |
+|---|---|---|
+| Chassis | 1 | `print/chassis.stl` |
+| Cover, two colours | 1 | `print/cover_two_colour.3mf` (or `cover_body.stl` + `cover_inlay.stl`) |
+| Pen sleeve | 1 | `print/pen_sleeve.stl` |
+| Lift arm | 1 | `print/lift_arm.stl` |
+| Foot | 4 | `print/foot.stl` |
+
+The cover prints face down. Its inlay body takes the same filament as the pen sleeve. The pen sleeve needs a little support under its tab and thumbscrew boss.
+
+## Bought parts
+
+Mini-Rambo 1.3a, two NEMA 17 pancake steppers (1 A), two 16-tooth GT2 pulleys (5 mm bore), two 623ZZ bearings, GT2 belt, MG90S servo, USB-C PD trigger module (20 V) and charger, M3 screws and heat-set inserts, a Crayola broad-line marker. Quantities and screw lengths are in the portal's parts list.
+
+## Firmware
+
+`firmware/README.md` has the settings and the first-run commands. There are no homing switches: position is set with `G92`, and `G28` must not be sent.
+
+## To settle before building
+
+- The motor shaft length (22 mm assumed) and the marker diameter (16.5 mm bore) need measuring.
+- The servo signal pin (P1 pin 2, Arduino pin 9) is from the board's published pin table. The 5 V and ground pins on that header need checking with a meter.
+- Motor direction, servo angles and motor current are set on the bench.
+
+## Rebuilding the CAD
+
+Needs the `cad` tool from [text-to-cad](https://github.com/earthtojake/text-to-cad).
+
+    cad run cad/assembly.py
+    cad model export <id> site/models/bot.glb
+
+## Credits and sources
+
+- Layout and concept follow Mural by Nik Ivanov (CC BY-NC 4.0). The housing geometry here is new.
+- Board outline, hole pattern and connector positions are from UltiMachine's published Mini-Rambo Gerber, drill and placement files.
+- The firmware config is derived from Marlin's Polargraph example (GPL-3.0). The `.hex` is built from Marlin 2.1.3, source at https://github.com/MarlinFirmware/Marlin/tree/2.1.3
+- `site/vendor/` holds three.js (MIT).
