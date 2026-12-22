@@ -44,10 +44,10 @@
 </section>
 
 <section id="film" class="film">
-  <video controls playsinline preload="metadata" poster="media/poster.jpg">
+  <video muted loop playsinline preload="metadata" poster="media/poster.jpg" data-autoplay>
     <source src="media/wp-3.mp4" type="video/mp4">
   </video>
-  <p class="tiny">wp-3, 43 seconds</p>
+  <button class="sound" type="button" aria-pressed="false">sound on</button>
 </section>
 
 <section id="how" class="three">
@@ -108,10 +108,9 @@
 </section>
 
 <section id="orbit" class="film orbit">
-  <video autoplay muted loop playsinline preload="metadata" poster="media/orbit.jpg">
+  <video muted loop playsinline preload="metadata" poster="media/orbit.jpg" data-autoplay>
     <source src="media/orbit.mp4" type="video/mp4">
   </video>
-  <p class="tiny">all the way round: wheel, ports, signature, pen, screen</p>
 </section>
 
 <section class="split flip">
@@ -165,5 +164,24 @@
   </div>
 </footer>
 
+<script>
+// films play, looping, while they are on screen and stop when they scroll away
+const films = document.querySelectorAll('video[data-autoplay]');
+const watch = new IntersectionObserver((entries) => {
+  for (const e of entries) {
+    if (e.isIntersecting && e.intersectionRatio >= 0.4) e.target.play().catch(() => {});
+    else e.target.pause();
+  }
+}, { threshold: [0, 0.4, 0.8] });
+films.forEach(v => watch.observe(v));
+const sound = document.querySelector('.sound');
+sound.onclick = () => {
+  const v = document.querySelector('#film video');
+  v.muted = !v.muted;
+  sound.textContent = v.muted ? 'sound on' : 'sound off';
+  sound.setAttribute('aria-pressed', String(!v.muted));
+  if (!v.muted) v.play().catch(() => {});
+};
+</script>
 </body>
 </html>

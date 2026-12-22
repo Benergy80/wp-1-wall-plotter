@@ -22,9 +22,10 @@ img,video{display:block;width:100%;height:auto}
 .line{padding:84px 24px;max-width:860px;margin:0 auto;text-align:center}
 .line p{font-size:clamp(19px,2.2vw,27px);line-height:1.35;letter-spacing:-.01em;margin:0}
 
-.film{padding:0 24px 76px;max-width:1280px;margin:0 auto}
-.film video{background:#000;aspect-ratio:16/9}
-.film .tiny{margin:8px 0 0}
+.film{position:relative}
+.film video{background:#e6e6e2;aspect-ratio:16/9;object-fit:cover}
+.sound{position:absolute;right:24px;bottom:22px;font:inherit;font-size:13px;padding:8px 15px;border-radius:999px;border:1px solid var(--ink);background:rgba(236,235,231,.85);color:var(--ink);cursor:pointer}
+.sound:hover,.sound[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--line)}
 .three figure{margin:0;background:var(--paper)}
@@ -36,7 +37,6 @@ figcaption b,.split li b{display:block;font-weight:700;color:var(--orange)}
 .two figure{margin:0;background:var(--paper)}
 .two img{aspect-ratio:16/10;object-fit:cover}
 .two figcaption{padding:14px 24px 30px;max-width:44ch}
-.film.orbit{padding-top:76px}
 .split.phone img{aspect-ratio:16/11;object-fit:cover}
 
 .wide{position:relative}
@@ -82,9 +82,7 @@ footer b{color:var(--ink)}
   .hero .caption{position:static;padding:14px 16px 0}
   .hero h1{font-size:64px}
   .line{padding:52px 20px}
-  .film{padding:0 0 52px}
-  .film .tiny{padding:0 16px}
-  .film.orbit{padding-top:52px}
+  .sound{right:16px;bottom:14px}
   .three,.two,.split,.split.flip,footer{grid-template-columns:1fr}
   .three figcaption,.two figcaption{padding:14px 16px 28px;max-width:none}
   .split > div{padding:30px 16px 40px}
