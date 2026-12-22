@@ -182,6 +182,24 @@ def sd_module():
     return bd.Compound(children=[pcb, sock, card], label="sd_module")
 
 
+@model
+def esp32():
+    """ESP32-WROOM dev board, module side against the cover ceiling, header pins pointing at the deck."""
+    ceil = S.COVER_TOP - S.COVER_WALL
+    x0, x1 = S.ESP_X
+    y0, y1 = S.ESP_Y
+    zb = ceil - S.ESP_DROP
+    pcb = box(x0, x1, y0, y1, zb, zb + 1.6)
+    pcb.label, pcb.color = "esp_pcb", "#16161a"
+    mod = box(x1 - 25.5, x1, (y0 + y1) / 2 - 9, (y0 + y1) / 2 + 9, zb + 1.6, ceil - 0.3)
+    mod.label, mod.color = "esp_module", "#b9bcc0"
+    usb = box(x0 - 1.2, x0 + 4.5, (y0 + y1) / 2 - 4, (y0 + y1) / 2 + 4, zb + 1.6, zb + 4.2)
+    usb.label, usb.color = "esp_usb", "#b9bcc0"
+    pins = box(x0 + 3.5, x1 - 3.5, y0 + 0.2, y0 + 2.7, zb - 8.5, zb) + box(x0 + 3.5, x1 - 3.5, y1 - 2.7, y1 - 0.2, zb - 8.5, zb)
+    pins.label, pins.color = "esp_pins", "#c9a24a"
+    return bd.Compound(children=[pcb, mod, usb, pins], label="esp32")
+
+
 if __name__ == "__main__":
-    for m in (mini_rambo, stepper, pulley, idler, servo, pd_trigger, marker, oled, encoder, sd_module):
+    for m in (mini_rambo, stepper, pulley, idler, servo, pd_trigger, marker, oled, encoder, sd_module, esp32):
         m()

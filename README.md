@@ -1,6 +1,6 @@
-# wp-2 wall plotter
+# wp-3 wall plotter
 
-A hanging pen plotter in the style of [Mural](https://getmural.me), rebuilt around an UltiMachine Mini-Rambo 1.3a. The bot climbs two belts pinned to the wall, carries its own board and motors, and lifts the pen with a servo. Drawings live on a microSD card: turn the wheel to scroll the list on the screen, press to draw.
+A hanging pen plotter in the style of [Mural](https://getmural.me), rebuilt around an UltiMachine Mini-Rambo 1.3a. The bot climbs two belts pinned to the wall, carries its own board and motors, and lifts the pen with a servo. Drawings live on a microSD card: turn the wheel to scroll the list on the screen, press to draw. A Wi-Fi board inside serves a page for uploading and starting drawings from a phone.
 
 ChiLab+Burtonwood.
 
@@ -10,11 +10,12 @@ ChiLab+Burtonwood.
 |---|---|
 | ![angle](docs/angle.png) | ![signature](docs/signature.png) |
 
-**Status: version 2, untested.** The housing is checked for collisions in CAD and the firmware compiles. Nothing has been printed, wired or flashed yet.
+**Status: version 3, untested.** The housing is checked for collisions in CAD and the firmware compiles. Nothing has been printed, wired or flashed yet.
 
 ## Versions
 
-- **wp-2** (this folder): adds a 1.3 inch screen, an encoder wheel and a microSD reader, so the bot draws without a computer.
+- **wp-3** (this folder): adds an ESP32 Wi-Fi board running ESP3D, for a phone page.
+- **wp-2**: adds a 1.3 inch screen, an encoder wheel and a microSD reader, so the bot draws without a computer. Kept in [`versions/wp-2`](versions/wp-2) and as the git tag `wp-2`. [Its portal](https://benergy80.github.io/wp-1-wall-plotter/versions/wp-2/site/).
 - **wp-1**: the first version, driven over USB. Kept whole in [`versions/wp-1`](versions/wp-1) and as the git tag `wp-1`. [Its portal](https://benergy80.github.io/wp-1-wall-plotter/versions/wp-1/site/).
 
 ## What is here
@@ -51,7 +52,7 @@ The cover prints face down. Its inlay body takes the same filament as the pen sl
 
 ## Bought parts
 
-Mini-Rambo 1.3a, two NEMA 17 pancake steppers (1 A), two 16-tooth GT2 pulleys (5 mm bore), two 623ZZ bearings, GT2 belt, MG90S servo, 1.3 inch I2C OLED (SH1106), EC11 rotary encoder, 5 V microSD breakout, USB-C PD trigger module (20 V) and charger, M3 screws and heat-set inserts, a Crayola broad-line marker. Quantities and screw lengths are in the portal's parts list.
+Mini-Rambo 1.3a, two NEMA 17 pancake steppers (1 A), two 16-tooth GT2 pulleys (5 mm bore), two 623ZZ bearings, GT2 belt, MG90S servo, 1.3 inch I2C OLED (SH1106), EC11 rotary encoder, 5 V microSD breakout, ESP32-WROOM dev board, logic level shifter, USB-C PD trigger module (20 V) and charger, M3 screws and heat-set inserts, a Crayola broad-line marker. Quantities and screw lengths are in the portal's parts list.
 
 ## Firmware
 
@@ -61,6 +62,7 @@ Mini-Rambo 1.3a, two NEMA 17 pancake steppers (1 A), two 16-tooth GT2 pulleys (5
 
 - The motor shaft length (22 mm assumed) and the marker diameter (16.5 mm bore) need measuring.
 - Signal pins on the P1, P2 and P3 headers are from the board's published pin table. The 5 V and ground pins need checking with a meter.
+- The Wi-Fi board clips assume a 55 × 28 mm ESP32 dev board, and ESP3D has not been tried with this build.
 - The screen and card-reader rails assume a 36 × 34 mm screen board and a 24 × 42 mm reader; measure the ones you buy.
 - Motor direction, servo angles and motor current are set on the bench.
 

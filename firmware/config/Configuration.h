@@ -108,8 +108,8 @@
  * ESP3D_WIFISUPPORT requires a serial port set to -3, which carries G-code from ESP3D to Marlin.
  * :[-3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
  */
-//#define SERIAL_PORT_2 -1
-//#define BAUDRATE_2 250000   // :[2400, 9600, 19200, 38400, 57600, 115200, 250000, 500000, 1000000] Enable to override BAUDRATE
+#define SERIAL_PORT_2 2     // Serial2 on P3 header pins 3 (TX2, pin 16) and 5 (RX2, pin 17): the ESP32 running ESP3D
+#define BAUDRATE_2 115200   // :[2400, 9600, 19200, 38400, 57600, 115200, 250000, 500000, 1000000] Enable to override BAUDRATE
 
 /**
  * Select a third serial port on the board to use for communication with the host.
@@ -146,7 +146,7 @@
 //#define BLUETOOTH
 
 // Name displayed in the LCD "Ready" message and Info menu
-#define CUSTOM_MACHINE_NAME "wp-2"
+#define CUSTOM_MACHINE_NAME "wp-3"
 //#define CONFIGURABLE_MACHINE_NAME // Add G-code M550 to set/report the machine name
 
 // Printer's unique ID, used by some programs to differentiate between machines.
@@ -3929,7 +3929,7 @@
  * Set to 0 to turn off servo support.
  */
 #define NUM_SERVOS 1
-#define SERVO0_PIN 16 // P3 header pin 3. Pin 9 (P1 pin 2) now belongs to the wheel's push switch.
+#define SERVO0_PIN 18 // P1 header pin 3. Pin 9 is the wheel's push switch and pins 16, 17 are the Wi-Fi serial port.
 //  // Note: Servo index starts with 0 for M280-M282 commands
 
 // (ms) Delay before the next move will start, to give the servo time to reach its target angle.

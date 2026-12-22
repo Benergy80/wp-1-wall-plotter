@@ -4,7 +4,7 @@ from cad import model
 
 import spec as S
 from housing import chassis, cover, foot, lift_arm, pen_sleeve, wheel
-from parts import encoder, idler, marker, mini_rambo, oled, pd_trigger, pulley, sd_module, servo, stepper
+from parts import encoder, esp32, idler, marker, mini_rambo, oled, pd_trigger, pulley, sd_module, servo, stepper
 
 
 def named(shape, label):
@@ -16,7 +16,7 @@ def named(shape, label):
 def bot():
     kids = [chassis().shape, cover().shape, pen_sleeve().shape, lift_arm().shape,
             mini_rambo().shape, servo().shape, pd_trigger().shape, marker().shape,
-            wheel().shape, oled().shape, encoder().shape, sd_module().shape]
+            wheel().shape, oled().shape, encoder().shape, sd_module().shape, esp32().shape]
     for i, (x, y) in enumerate(S.FEET):
         kids.append(named(bd.Pos(x, y, 0) * foot().shape, f"foot_{i + 1}"))
     for side, s in (("left", -1), ("right", 1)):

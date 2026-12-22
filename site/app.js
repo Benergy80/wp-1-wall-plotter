@@ -17,10 +17,12 @@ const PARTS = [
     ['EC11 rotary encoder with push switch, 20 mm D shaft, nut', 1, 'The wheel: turn to scroll, press to choose', 'encoder'],
     ['microSD breakout, 5 V type with level shifting', 1, 'Reads the drawings', 'sd_module'],
     ['microSD card', 1, 'Holds the drawings as G-code files'],
-    ['5-way lever connector', 2, 'Shares the board\'s 5 V and ground between the screen, card reader and servo'],
+    ['ESP32-WROOM dev board (Inland ESP32-WROOM-32D or similar)', 1, 'Wi-Fi: runs ESP3D and serves the web page', 'esp32'],
+    ['Logic level shifter, 5 V to 3.3 V', 1, 'On the one wire that runs from the Mini-Rambo into the ESP32'],
+    ['5-way lever connector', 2, 'Shares the board\'s 5 V and ground between the screen, card reader, servo and Wi-Fi board'],
     ['USB-B cable', 1, 'Set-up and firmware only. Not needed once drawings are on the card'],
     ['18 AWG wire, red and black', '30 cm', 'PD trigger to PWR IN', 'wire_power'],
-    ['Dupont jumper, 20 cm', 16, 'Screen, wheel, card reader and servo to the P1, P2 and P3 headers', 'wire_servo,wire_oled,wire_wheel,wire_sd'],
+    ['Dupont jumper, 20 cm', 20, 'Screen, wheel, card reader, servo and Wi-Fi board to the P1, P2 and P3 headers', 'wire_servo,wire_oled,wire_wheel,wire_sd,wire_esp'],
   ]},
   { title: 'Motion', rows: [
     ['NEMA 17 pancake stepper, 1 A, 17 Ncm', 2, 'One per belt, hung under the deck', 'stepper_left,stepper_right'],
@@ -75,19 +77,19 @@ const STEPS = [
     text: 'USB socket toward the bottom edge, components facing up. Four screws into the standoffs.',
     cam: [[0, -85, 34], [120, 330, 290]] },
   { title: 'Plug in the motors and servo', needs: '2 stepper cables, 3 jumpers, 2 lever connectors',
-    text: 'Feed each motor lead up through its slot in the deck. Left motor to the X socket, right motor to Y. Servo signal to P3 pin 3. Run one jumper from P1 pin 10 (5 V) and one from P1 pin 9 (ground) into the two lever connectors, and plug the red and brown servo wires into them. The wiring page has every pin.',
+    text: 'Feed each motor lead up through its slot in the deck. Left motor to the X socket, right motor to Y. Servo signal to P1 pin 3. Run one jumper from P1 pin 10 (5 V) and one from P1 pin 9 (ground) into the two lever connectors, and plug the red and brown servo wires into them. The wiring page has every pin.',
     cam: [[0, -70, 36], [60, 400, 230]] },
-  { title: 'Fit out the cover', needs: 'PD trigger, 18 AWG wire, screen, encoder and nut, card reader, 13 jumpers',
-    text: 'Turn the cover over. Slide the power trigger (set to 20 V, wires soldered on), the card reader and the screen along their rails. Push the encoder through its hole from inside and tighten its nut on the face. Put jumpers on all three before the cover goes on.',
+  { title: 'Fit out the cover', needs: 'PD trigger, 18 AWG wire, screen, encoder and nut, card reader, Wi-Fi board, level shifter, 17 jumpers',
+    text: 'Turn the cover over. Slide the power trigger (set to 20 V, wires soldered on), the card reader and the screen along their rails, and the Wi-Fi board into its corner clips with the antenna end away from the pen. Push the encoder through its hole from inside and tighten its nut on the face. Put jumpers on all four before the cover goes on, with the level shifter in the receive wire of the Wi-Fi board.',
     cam: [[10, -115, 150], [150, 130, 330]] },
   { title: 'Cover and feet', needs: '4 feet, 4 × M3 × 45',
-    text: 'Screw the power wires into the PWR IN plug, minus and plus as printed on the board, and push the plug home. Plug the screen, wheel and card reader jumpers onto P1, P2 and P3. Lower the cover and hold a foot under each corner. One bolt goes down through the face at each corner, through the deck, into the foot.',
+    text: 'Screw the power wires into the PWR IN plug, minus and plus as printed on the board, and push the plug home. Plug the screen, wheel, card reader and Wi-Fi jumpers onto P1, P2 and P3. Lower the cover and hold a foot under each corner. One bolt goes down through the face at each corner, through the deck, into the foot.',
     cam: [[0, -45, 30], [220, 250, 380]] },
   { title: 'Marker and wheel', needs: 'Marker, M3 thumb screw, wheel',
     text: 'Slide the marker in until its tip is level with the feet, then nip up the thumb screw. Push the wheel onto the encoder shaft.',
     cam: [[0, -20, 70], [240, 200, 330]] },
   { title: 'Hang it on the wall', needs: '2 wall pins, belt',
-    text: 'Pin one end of each belt to the wall. Run the belt over the top of its pulley, down the inside and out under the idler, and let the tail hang. The bot rests on its feet and the pen. Put the card in, turn the wheel to a drawing and press.',
+    text: 'Pin one end of each belt to the wall. Run the belt over the top of its pulley, down the inside and out under the idler, and let the tail hang. The bot rests on its feet and the pen. Put the card in, turn the wheel to a drawing and press, or open its page on your phone.',
     wall: true },
 ];
 
@@ -114,7 +116,8 @@ const STAGES = {
   oled: [{ s: 7, from: [0, 60, 120], to: Z(120), d: 1.3 }, { s: 8, from: Z(120), d: 1.6 }],
   sd_module: [{ s: 7, from: [0, 70, 120], to: Z(120), d: .9 }, { s: 8, from: Z(120), d: 1.6 }],
   encoder: [{ s: 7, from: Z(70), to: Z(120), d: 1.8 }, { s: 8, from: Z(120), d: 1.6 }],
-  wire_power: [{ s: 8, draw: true }], wire_oled: [{ s: 8, draw: true, d: .3 }], wire_wheel: [{ s: 8, draw: true, d: .6 }], wire_sd: [{ s: 8, draw: true, d: .9 }],
+  esp32: [{ s: 7, from: [0, -50, 120], to: Z(120), d: 2.2 }, { s: 8, from: Z(120), d: 1.6 }],
+  wire_power: [{ s: 8, draw: true }], wire_oled: [{ s: 8, draw: true, d: .3 }], wire_wheel: [{ s: 8, draw: true, d: .6 }], wire_sd: [{ s: 8, draw: true, d: .9 }], wire_esp: [{ s: 8, draw: true, d: 1.2 }],
   wheel: [{ s: 9, from: Z(60), d: 2.0 }],
   foot_1: [{ s: 8, from: Z(-80), d: 2.6 }], foot_2: [{ s: 8, from: Z(-80), d: 2.6 }],
   foot_3: [{ s: 8, from: Z(-80), d: 2.6 }], foot_4: [{ s: 8, from: Z(-80), d: 2.6 }],
@@ -124,11 +127,11 @@ const STAGES = {
   thumbscrew: [{ s: 9, from: [45, 0, 0], d: 1.2 }],
 };
 
-const EXPLODE = { cover: 110, pd_trigger: 110, oled: 110, sd_module: 110, encoder: 110, wheel: 140, marker: 200, pen_sleeve: 75, lift_arm: 42, servo_mg90s: 42, mini_rambo: 48,
+const EXPLODE = { cover: 110, pd_trigger: 110, oled: 110, sd_module: 110, encoder: 110, esp32: 110, wheel: 140, marker: 200, pen_sleeve: 75, lift_arm: 42, servo_mg90s: 42, mini_rambo: 48,
   pulley_left: 16, pulley_right: 16, idler_left: 30, idler_right: 30, stepper_left: -38, stepper_right: -38,
   foot_1: -70, foot_2: -70, foot_3: -70, foot_4: -70 };
 const CAD_PARTS = new Set(['chassis', ...Object.keys(EXPLODE)]);
-const WITH_COVER = new Set(['cover', 'pd_trigger', 'wire_power', 'oled', 'sd_module', 'encoder', 'wheel', 'wire_oled', 'wire_wheel', 'wire_sd']);
+const WITH_COVER = new Set(['cover', 'pd_trigger', 'wire_power', 'oled', 'sd_module', 'encoder', 'wheel', 'esp32', 'wire_oled', 'wire_wheel', 'wire_sd', 'wire_esp']);
 
 const boardXY = (xb, yb) => [-(yb - 60.5), (xb - 25) - 138];
 
@@ -161,7 +164,7 @@ $('filesTable').innerHTML = '<tr><th>Part</th><th>Pieces</th><th>For the slicer<
 (function wiring() {
   const S = 4, bx = 380, by = 96;
   const sv = (x, y) => [bx + (x + 35.5) * S, by + (-33 - y) * S];
-  const C = { left: '#2f63c9', right: '#1f8a5b', sig: '#d9821a', red: '#cf3a2c', blk: '#1d1f23', usb: '#6b7079', scr: '#7a4fc0', whl: '#c2357f', sd: '#0e8f8f' };
+  const C = { left: '#2f63c9', right: '#1f8a5b', sig: '#d9821a', red: '#cf3a2c', blk: '#1d1f23', usb: '#6b7079', scr: '#7a4fc0', whl: '#c2357f', sd: '#0e8f8f', wifi: '#8a6d1f' };
   // [label, gerber x, gerber y, size along gerber x, size along gerber y, used]
   const conns = [
     ['X MOTOR', 41, 29, 12.5, 6, 1], ['Y MOTOR', 54, 29, 12.5, 6, 1], ['', 67, 29, 12.5, 6], ['', 67, 36, 12.5, 6], ['', 80, 29, 12.5, 6],
@@ -187,22 +190,23 @@ $('filesTable').innerHTML = '<tr><th>Part</th><th>Pieces</th><th>For the slicer<
   s += wire([[800, Y.cy], [Y.cx + Y.w / 2, Y.cy]], C.right);
   s += wire([[598, 60], [598, P.cy - P.h / 2]], C.red) + wire([[622, 60], [622, P.cy - P.h / 2]], C.blk);
   const p3l = P3.cx - P3.w / 2, p2b = P2.cy + P2.h / 2;
-  s += wire([[230, 150], [300, 150], [300, P3.cy - 4], [p3l, P3.cy - 4]], C.scr);
-  s += wire([[230, 226], [280, 226], [280, P3.cy + 4], [p3l, P3.cy + 4]], C.sig);
+  s += wire([[230, 121], [300, 121], [300, P3.cy - 5], [p3l, P3.cy - 5]], C.scr);
+  s += wire([[230, 181], [280, 181], [280, P3.cy + 5], [p3l, P3.cy + 5]], C.wifi);
+  s += wire([[230, 241], [256, 241], [256, P1.cy - 17], [P1.cx - P1.w / 2, P1.cy - 17]], C.sig);
   s += wire([[230, P1.cy - 6], [P1.cx - P1.w / 2, P1.cy - 6]], C.whl);
   s += wire([[230, P1.cy + 8], [266, P1.cy + 8], [266, p2b + 12], [P2.cx - 4, p2b + 12], [P2.cx - 4, p2b]], C.whl);
   s += wire([[230, 406], [P2.cx + 5, 406], [P2.cx + 5, p2b]], C.sd);
   s += wire([[U.cx, 516], [U.cx, 590]], '#fbfaf7', 9) + wire([[U.cx, 516], [U.cx, 590]], C.usb, 4);
   s += wire([[700, 36], [800, 36]], C.usb, 4);
   s += box(40, 516, 190, 80, 'Left motor', 'NEMA 17 pancake') + box(800, Y.cy - 40, 190, 80, 'Right motor', 'NEMA 17 pancake');
-  s += box(40, 120, 190, 60, 'Screen', '1.3 inch OLED') + box(40, 196, 190, 60, 'Pen servo', 'MG90S') + box(40, P1.cy - 30, 190, 60, 'Wheel', 'rotary encoder') + box(40, 376, 190, 60, 'Card reader', 'microSD') + box(520, 12, 180, 48, 'USB-C PD trigger', '20 V') + box(800, 12, 190, 48, 'USB-C charger', '60 W or more');
+  s += box(40, 96, 190, 50, 'Screen', '1.3 inch OLED') + box(40, 156, 190, 50, 'Wi-Fi board', 'ESP32, through a level shifter') + box(40, 216, 190, 50, 'Pen servo', 'MG90S') + box(40, P1.cy - 30, 190, 60, 'Wheel', 'rotary encoder') + box(40, 376, 190, 60, 'Card reader', 'microSD') + box(520, 12, 180, 48, 'USB-C PD trigger', '20 V') + box(800, 12, 190, 48, 'USB-C charger', '60 W or more');
   s += box(U.cx - 95, 590, 190, 44, 'Laptop or Pi');
   const lab = (x, y, t, a = 'start', c = '#1d1f23') => `<text x="${x}" y="${y}" text-anchor="${a}" fill="${c}" font-size="13">${t}</text>`;
   s += lab(X.cx - X.w / 2 - 8, X.cy + 5, 'X MOTOR', 'end') + lab(Y.cx - Y.w / 2 - 8, Y.cy + 5, 'Y MOTOR', 'end');
   s += lab(P.cx - P.w / 2 - 8, P.cy + 5, 'PWR IN', 'end') + lab(U.cx + U.w / 2 + 8, U.cy + 5, 'USB-B');
   for (const [n, q] of [['P1', P1], ['P2', P2], ['P3', P3]]) s += `<text x="${q.cx}" y="${q.cy + 4}" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">${n}</text>`;
-  s += lab(240, 143, 'SDA, SCL', 'start', C.scr) + lab(240, 219, 'signal', 'start', C.sig) + lab(240, P1.cy - 12, 'switch', 'start', C.whl) + lab(240, P1.cy + 24, 'A, B', 'start', C.whl) + lab(240, 399, 'SPI, 4 wires', 'start', C.sd);
-  s += lab(40, 470, '5 V and ground for the screen, card reader and servo', 'start', '#5d626b') + lab(40, 488, 'come from P1 pins 10 and 9 through two lever connectors', 'start', '#5d626b');
+  s += lab(240, 114, 'SDA, SCL', 'start', C.scr) + lab(240, 174, 'serial', 'start', C.wifi) + lab(240, P1.cy - 12, 'switch', 'start', C.whl) + lab(240, P1.cy + 24, 'A, B', 'start', C.whl) + lab(240, 399, 'SPI, 4 wires', 'start', C.sd);
+  s += lab(40, 470, '5 V and ground for the screen, card reader, servo and Wi-Fi', 'start', '#5d626b') + lab(40, 488, 'come from P1 pins 10 and 9 through two lever connectors', 'start', '#5d626b');
   s += lab(635, 82, '+ and −, 18 AWG', 'start', '#5d626b') + lab(250, 548, 'left motor lead, to the socket on the far edge', 'start', '#5d626b');
   s += lab(750, 28, 'USB-C', 'middle', '#5d626b') + lab(U.cx + 12, 578, 'USB-B', 'start', '#5d626b');
   $('wiringSvg').innerHTML = s + '</svg>';
@@ -219,9 +223,9 @@ $('filesTable').innerHTML = '<tr><th>Part</th><th>Pieces</th><th>For the slicer<
       p += pin(46 + i * 42, y, colours[n] || '#b9b5ac') + t(46 + i * 42, ty, n, '#5d626b', 11);
     $(id).innerHTML = p + '</svg>';
   };
-  header('insP1', { 2: C.whl, 9: '#7a4a22', 10: C.red });
+  header('insP1', { 2: C.whl, 3: C.sig, 9: '#7a4a22', 10: C.red });
   header('insP2', { 1: C.sd, 2: C.sd, 4: C.sd, 6: C.sd, 3: C.whl, 5: C.whl, 9: '#7a4a22' });
-  header('insP3', { 3: C.sig, 6: C.scr, 8: C.scr });
+  header('insP3', { 3: C.wifi, 5: C.wifi, 6: C.scr, 8: C.scr });
   let w = `<svg viewBox="0 0 260 96">`;
   [['−', C.blk], ['+', C.red], ['−', '#b9b5ac'], ['+', '#b9b5ac']].forEach(([l, c], i) => { w += pin(58 + i * 48, 34, c) + t(58 + i * 48, 62, l, '#1d1f23', 15); });
   w += t(82, 84, 'PWR IN', '#5d626b') + t(178, 84, 'BED IN, empty', '#5d626b') + '</svg>';
@@ -347,14 +351,15 @@ function addHardware() {
   // wires
   register('wire_left', tube([[-45, -25, 10], [-32, -28.5, 12], [-29, -28.5, 30], [-5, -30.5, 31], [26, -31, 33], [36, -50, 45], [36.5, -110, 46], [31.5, -122, 44]], '#2f63c9'));
   register('wire_right', tube([[45, -25, 10], [32, -28.5, 12], [29, -28.5, 30], [34, -44, 44], [34.5, -98, 46], [31.5, -109, 44]], '#1f8a5b'));
-  register('wire_servo', tube([[29.5, 40, 37], [33, 28, 31], [22, -12, 29.5], [0, -25, 30], [-26, -33, 34], [-34, -55, 44], [-28.5, -75.5, 44]], '#d9821a'));
+  register('wire_servo', tube([[29.5, 40, 37], [33, 28, 31], [22, -12, 29.5], [0, -25, 30], [-26, -33, 34], [-35, -60, 44], [-30.8, -88, 44]], '#d9821a'));
+  register('wire_esp', tube([[-20, 21, 50], [-24, 0, 40], [-30, -24, 33], [-34, -52, 44], [-28.5, -75.5, 44]], '#8a6d1f'));
   register('wire_oled', tube([[8, -70, 61], [-8, -66, 59], [-24, -68, 52], [-28.5, -75.5, 44]], '#7a4fc0'));
   register('wire_wheel', tube([[-25.5, -108, 56], [-27, -100, 52], [-24, -93, 48], [-21.5, -88, 44]], '#c2357f'));
   register('wire_sd', tube([[-5, -106, 62], [-10, -98, 58], [-18, -92, 50], [-21.5, -90, 44]], '#0e8f8f'));
   const pw = new THREE.Group();
   pw.add(tube([[14.5, -124, 56], [20, -100, 55.5], [23, -74, 55], [21, -56.8, 54]], '#cf3a2c', 1.3), tube([[17.5, -124, 56], [23, -100, 55.5], [26, -74, 55], [24.5, -56.8, 54]], '#1d1f23', 1.3));
   register('wire_power', pw);
-  for (const n of ['wire_left', 'wire_right', 'wire_servo', 'wire_power', 'wire_oled', 'wire_wheel', 'wire_sd']) reg[n].wire = true;
+  for (const n of ['wire_left', 'wire_right', 'wire_servo', 'wire_power', 'wire_oled', 'wire_wheel', 'wire_sd', 'wire_esp']) reg[n].wire = true;
 }
 
 new GLTFLoader().load('models/bot.glb', (g) => {

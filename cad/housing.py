@@ -133,6 +133,15 @@ def cover_solids():
     shell += rails(ox - hw, ox + hw, oy - hh, oy + hh, ceil, pcb_z=3.2)
     shell += box(ox - 12, ox + 12, oy + hh + 0.2, oy + hh + 1.4, ceil - 3.2, ceil)
 
+    # corner clips for the Wi-Fi board: it slides in from the pen side, antenna end over the servo
+    ex0, ex1 = S.ESP_X
+    ey0, ey1 = S.ESP_Y
+    zl = ceil - S.ESP_DROP
+    for ya in (ey0, ey1 - 6):
+        shell += box(ex0 - 1.5, ex0 - 0.3, ya, ya + 6, zl - 1.0, ceil) + box(ex0 - 0.3, ex0 + 0.9, ya, ya + 6, zl - 1.0, zl - 0.1)
+        shell += box(ex1 + 0.3, ex1 + 1.5, ya, ya + 6, zl - 1.0, ceil) + box(ex1 - 0.9, ex1 + 0.3, ya, ya + 6, zl - 1.0, zl - 0.1)
+    shell += box(-8, 8, ey1 + 0.2, ey1 + 1.4, zl - 1.0, ceil)
+
     for x, y in S.FEET:                                                             # bolts show on the face
         shell -= cyl(x, y, T - 1, S.COVER_TOP + 1, S.M3_CLEAR)
         shell -= cyl(x, y, S.BOLT_HEAD_Z, S.COVER_TOP + 1, 6.2)
@@ -159,9 +168,9 @@ def cover_solids():
     marks = box(-37, 37, -26.4, -25.6, S.COVER_TOP - 0.4, S.COVER_TOP + 1)
     marks += ring(-S.MOTOR_X, 0, 21.5) + ring(S.MOTOR_X, 0, 21.5) + ring(0, 0, 35.5, 1.2) + ring(*S.WHEEL_XY, 30.5)
     marks += frame(ox, oy + 1, ww + 4, wh + 4)
-    for m in (label("wp-2", -33, -44, 11, bold=True, left=True),
+    for m in (label("wp-3", -33, -44, 11, bold=True, left=True),
               label("wall plotter", -33, -55, 4.0, bold=True, left=True),
-              label("polargraph  mini-rambo", -33, -61.5, 4.0, bold=True, left=True),
+              label("polargraph  mini-rambo  wifi", -33, -61.5, 4.0, bold=True, left=True),
               label("usb  sd", -5, -143.5, 4.0, bold=True),
               label("file", S.WHEEL_XY[0], S.WHEEL_XY[1] - 19.5, 4.0, bold=True),
               label("pwr 20v", cx + 1, -143.5, 4.0, bold=True),

@@ -3,20 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>wp-2 wall plotter</title>
+<title>wp-3 wall plotter</title>
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
 <body>
 <nav id="nav">
-  <div class="brand">wp-2 wall plotter<span>Mini-Rambo build, version 2</span></div>
+  <div class="brand">wp-3 wall plotter<span>Mini-Rambo build, version 3</span></div>
   <a href="#overview">Overview</a>
   <a href="#parts">Parts</a>
   <a href="#wiring">Wiring</a>
   <a href="#build">Build steps</a>
   <a href="#firmware">Firmware and set-up</a>
   <a href="#files">Files</a>
-  <a href="../versions/wp-1/site/" class="other">wp-1, the first version</a>
+  <a href="../versions/wp-2/site/" class="other">wp-2, without Wi-Fi</a>
+  <a href="../versions/wp-1/site/" class="other" style="margin-top:0">wp-1, the first version</a>
   <div class="navnote">Nothing here has been printed, wired or flashed yet.</div>
 </nav>
 
@@ -33,8 +34,8 @@
 </div>
 
 <section id="p-overview" class="page">
-  <h1>wp-2 wall plotter</h1>
-  <p class="lede">A hanging pen plotter in the style of Mural, rebuilt around the UltiMachine Mini-Rambo 1.3a. The bot climbs two belts pinned to the wall, carries its own board and motors, and lifts the pen with a servo. Drawings live on a microSD card: turn the wheel to scroll the list on the screen, press to draw.</p>
+  <h1>wp-3 wall plotter</h1>
+  <p class="lede">A hanging pen plotter in the style of Mural, rebuilt around the UltiMachine Mini-Rambo 1.3a. The bot climbs two belts pinned to the wall, carries its own board and motors, and lifts the pen with a servo. Drawings live on a microSD card: turn the wheel to scroll the list on the screen, press to draw. A Wi-Fi board inside serves a page for uploading and starting drawings from a phone.</p>
   <div class="viewbar">
     <div class="tabs" id="simtabs">
       <button data-view="wall" class="on">On the wall</button>
@@ -58,6 +59,7 @@
       <table class="plain">
         <tr><td>Size</td><td>136 wide, 207 tall, 66 deep, plus the marker and the wheel</td></tr>
         <tr><td>Screen, wheel, card</td><td>A 1.3 inch screen behind a window, an encoder wheel through the face and a microSD slot in the bottom edge, all hung under the cover in a 6 mm layer above the board's plugs</td></tr>
+        <tr><td>Wi-Fi</td><td>An ESP32 dev board clipped under the cover over the servo, on the board's second serial port</td></tr>
         <tr><td>Deck</td><td>One flat 3 mm plate, 24 mm off the wall. Motors hang under it, everything else sits on top</td></tr>
         <tr><td>Belts</td><td>Pulleys 90 mm apart with the pen midway between them, belt line 38.5 mm off the wall, a 623ZZ idler holding each belt on its pulley</td></tr>
         <tr><td>Pen lift</td><td>Sleeve sliding in a keyed tower, driven both ways by a pin on the servo arm, 6.8 mm of travel</td></tr>
@@ -73,6 +75,8 @@
         <li>Measure the motor shaft. The model assumes 22 mm of shaft above the mounting face.</li>
         <li>Measure the marker. The sleeve is bored 16.5 mm for a Crayola broad-line barrel.</li>
         <li>Check the 5 V and ground pins of the P1 header with a meter before anything is plugged in.</li>
+        <li>Measure the Wi-Fi board. Its clips assume 55 × 28 mm, and the wiring assumes its pin rows run along the long edges.</li>
+        <li>ESP3D on the Wi-Fi board has not been flashed or tried with this firmware.</li>
         <li>Measure the screen and card reader you buy. The rails assume a 36 × 34 mm screen board and a 24 × 42 mm reader.</li>
         <li>The pen sleeve needs a little support under its tab and thumbscrew boss.</li>
         <li>The small inlaid lettering on the face is 4 mm tall. Its finest strokes are under 0.8 mm, so check it in the slicer preview before printing.</li>
@@ -97,7 +101,7 @@
 
 <section id="p-wiring" class="page">
   <h1>Wiring</h1>
-  <p class="lede">The board is drawn the way it sits in the bot: component side facing you, USB socket at the bottom. Motors and power go to their own sockets. The screen, wheel, card reader and servo all go to the three 10-pin headers.</p>
+  <p class="lede">The board is drawn the way it sits in the bot: component side facing you, USB socket at the bottom. Motors and power go to their own sockets. The screen, wheel, card reader, servo and Wi-Fi board all go to the three 10-pin headers.</p>
   <div id="wiringSvg"></div>
   <h2>Wire by wire</h2>
   <table class="conn">
@@ -115,16 +119,18 @@
     <tr><td></td><td>SCK</td><td>P2 pin 2</td><td>Arduino pin 52</td></tr>
     <tr><td></td><td>CS</td><td>P2 pin 4</td><td>Arduino pin 53</td></tr>
     <tr><td></td><td>MOSI</td><td>P2 pin 6</td><td>Arduino pin 51</td></tr>
-    <tr><td>Pen servo</td><td>Signal</td><td>P3 pin 3</td><td>Arduino pin 16</td></tr>
-    <tr><td>Screen, card reader, servo</td><td>5 V and ground</td><td>P1 pin 10 and P1 pin 9</td><td>One jumper from each pin into a lever connector, then out to the three parts.</td></tr>
+    <tr><td>Pen servo</td><td>Signal</td><td>P1 pin 3</td><td>Arduino pin 18</td></tr>
+    <tr><td>Wi-Fi board</td><td>ESP32 receive, GPIO 16</td><td>P3 pin 3, through the level shifter</td><td>Arduino pin 16 (TX2). This is the only wire where 5 V would reach the ESP32, so it must go through the shifter.</td></tr>
+    <tr><td></td><td>ESP32 transmit, GPIO 17</td><td>P3 pin 5</td><td>Arduino pin 17 (RX2). Direct.</td></tr>
+    <tr><td>Screen, card reader, servo, Wi-Fi board</td><td>5 V and ground</td><td>P1 pin 10 and P1 pin 9</td><td>One jumper from each pin into a lever connector, then out to the four parts. On the Wi-Fi board use its 5 V pin, not 3.3 V.</td></tr>
     <tr><td>Laptop or Pi</td><td>USB-B cable</td><td>USB-B socket</td><td>For set-up and new firmware. Not needed to draw from the card.</td></tr>
   </table>
   <p class="note">The signal pins are from the board's published pin table. P1 and P2 follow the standard layout for a 3D-printer screen and card reader, which puts ground on pin 9 and 5 V on P1 pin 10; confirm those two with a meter before plugging anything in.</p>
   <div class="cards3">
     <div class="card"><h3>Motor plug</h3><div id="insMotor"></div><p>Pins as printed under the board. A coil is a pair that shows a few ohms across it.</p></div>
-    <div class="card"><h3>P1 header</h3><div id="insP1"></div><p>Wheel switch on 2, ground on 9, 5 V on 10. Pin numbers are printed beside each header.</p></div>
+    <div class="card"><h3>P1 header</h3><div id="insP1"></div><p>Wheel switch on 2, servo signal on 3, ground on 9, 5 V on 10. Pin numbers are printed beside each header.</p></div>
     <div class="card"><h3>P2 header</h3><div id="insP2"></div><p>Card reader on 1, 2, 4, 6. Wheel on 3, 5 and ground on 9.</p></div>
-    <div class="card"><h3>P3 header</h3><div id="insP3"></div><p>Servo signal on 3. Screen on 6 and 8.</p></div>
+    <div class="card"><h3>P3 header</h3><div id="insP3"></div><p>Wi-Fi serial on 3 and 5. Screen on 6 and 8.</p></div>
     <div class="card"><h3>Power terminal</h3><div id="insPwr"></div><p>The four-way block takes two plugs. Only the PWR IN pair is used.</p></div>
   </div>
 </section>
@@ -148,7 +154,7 @@
 <section id="p-firmware" class="page">
   <h1>Firmware and set-up</h1>
   <p class="lede">Mural's own firmware needs an ESP32, so this build runs Marlin in polargraph mode. It draws G-code files from the microSD card, chosen with the wheel, and still takes G-code over USB. The config is written and compiles for the Mini-Rambo (Marlin 2.1.3). It has not been flashed or run on the board.</p>
-  <p><a href="../firmware/wp-2-minirambo.hex" download>wp-2-minirambo.hex</a> &nbsp; <a href="../firmware/config/Configuration.h" download>Configuration.h</a> &nbsp; <a href="../firmware/config/Configuration_adv.h" download>Configuration_adv.h</a></p>
+  <p><a href="../firmware/wp-3-minirambo.hex" download>wp-3-minirambo.hex</a> &nbsp; <a href="../firmware/config/Configuration.h" download>Configuration.h</a> &nbsp; <a href="../firmware/config/Configuration_adv.h" download>Configuration_adv.h</a></p>
   <h2>Marlin settings</h2>
   <table class="conn">
     <tr><th>Setting</th><th>Value</th><th>Why</th></tr>
@@ -156,9 +162,10 @@
     <tr><td>POLARGRAPH</td><td>on</td><td>Hanging-plotter kinematics: two belt lengths in, X and Y out</td></tr>
     <tr><td>Steps per mm, X and Y</td><td>100</td><td>200 steps × 16 microsteps ÷ (16 teeth × 2 mm)</td></tr>
     <tr><td>NUM_SERVOS</td><td>1</td><td>The pen lift</td></tr>
-    <tr><td>SERVO0_PIN</td><td>16</td><td>P3 header pin 3. Marlin's Mini-Rambo pin map has no servo pin of its own, so this one is added</td></tr>
+    <tr><td>SERVO0_PIN</td><td>18</td><td>P1 header pin 3. Marlin's Mini-Rambo pin map has no servo pin of its own, so this one is added</td></tr>
     <tr><td>U8GLIB_SH1106</td><td>on</td><td>The 1.3 inch I2C screen, with Marlin's menus and the wheel</td></tr>
     <tr><td>SDSUPPORT</td><td>on</td><td>File list and drawing from the card</td></tr>
+    <tr><td>SERIAL_PORT_2</td><td>2, at 115200 baud</td><td>The Wi-Fi board, on P3 pins 3 and 5</td></tr>
     <tr><td>Set up menu</td><td>3 items</td><td>Pen is at start mark, Go to start mark, Motors off</td></tr>
     <tr><td>PWM_MOTOR_CURRENT</td><td>700, 700, 700</td><td>The motors are rated 1 A. Check the result at the XREF test point</td></tr>
     <tr><td>Speed and acceleration</td><td>60 mm/s, 300 mm/s²</td><td>A hanging bot swings if driven hard</td></tr>
@@ -166,6 +173,13 @@
     <tr><td>X and Y range</td><td>±750 mm</td><td>For wall pins 1500 mm apart. Change with M665 and save with M500</td></tr>
     <tr><td>Heaters, thermistors, fans</td><td>off</td><td>Nothing is connected to them</td></tr>
   </table>
+  <h2>The Wi-Fi board</h2>
+  <ol class="open">
+    <li>Build <a href="https://esp3d.io/ESP3D/Version_2.1.X/installation/configuration">ESP3D</a> for an ESP32 with Marlin as the target firmware, its serial port set to Serial 2 (GPIO 16 and 17) and 115200 baud, and flash it over the board's own USB socket before it goes in the bot.</li>
+    <li>On first power-up it makes its own Wi-Fi network. Join that from a phone, open its page and give it your network's name and password.</li>
+    <li>After that the bot's page is on your network: upload a G-code file, start it, pause or stop it.</li>
+  </ol>
+  <p class="note">This part is from ESP3D's documentation and has not been tried here. Uploads to the card go through the serial link, so a large drawing can take minutes.</p>
   <h2>First run</h2>
   <ol class="open">
     <li>Power the board with the motors unplugged. The screen should show the status page, and turning the wheel should move through the menu.</li>

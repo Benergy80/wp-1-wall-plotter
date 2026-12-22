@@ -66,3 +66,9 @@ OLED_WINDOW = (30.0, 16.0)             # opening, 1 mm above the module centre
 WHEEL_XY = (-25.5, -114.0)             # EC11 encoder, shaft through the face
 SD_X = (-17.0, 7.0)                    # microSD breakout, card slot in the bottom wall
 SD_LEN = 42.0
+
+# wp-3: ESP32 dev board (ESP3D) under the cover ceiling, over the servo. 55 x 28 mm is the common
+# DevKitC size; measure the board you have and change these two lines.
+ESP_X = (-27.5, 27.5)
+ESP_Y = (19.5, 47.5)
+ESP_DROP = 5.1                         # ceiling to the underside of the board (3.5 mm module + 1.6 mm board)
