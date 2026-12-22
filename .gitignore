@@ -6,3 +6,12 @@ firmware/build.log
 shots/
 __pycache__/
 .DS_Store
+film/ref/
+film/work/
+render/work/
+render/out/
+film/wp-3-preview.mp4
+render/vectary/final/*_check.jpg
+render/vectary/final/_sheet.jpg
+render/vectary/user/_sheet.jpg
+render/vectary/enhanced/_compare.jpg

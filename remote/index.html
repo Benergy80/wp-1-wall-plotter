@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ecebe7">
+<title>wp–3 remote</title>
+<style>
+:root{--ink:#111214;--soft:#6c6f75;--line:#d4d4cf;--paper:#ecebe7;--card:#f6f5f1;--orange:#ff4f12}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:460px;margin:0 auto;padding:18px 18px 40px}
+header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+h1{margin:0;font-size:26px;letter-spacing:-.03em;color:var(--orange)}
+h1 span{color:var(--ink);font-weight:400;font-size:15px;letter-spacing:0;margin-left:6px}
+#link{font-size:12px;color:var(--soft)}
+#link b{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--soft);margin-right:5px}
+#link.on b{background:#1f9d55}
+canvas{display:block;width:100%;aspect-ratio:9/7;background:#fbfaf6;border:1px solid var(--line);border-radius:10px}
+#state{display:flex;justify-content:space-between;margin:10px 2px 6px;font-size:13px}
+#bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--orange)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+button,.file{font:inherit;font-size:15px;padding:13px 10px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);text-align:center;cursor:pointer}
+button.go{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:700}
+button:disabled{opacity:.3}
+button:active{transform:scale(.98)}
+h2{font-size:12px;font-weight:400;color:var(--soft);margin:26px 2px 6px}
+ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+li{display:flex;justify-content:space-between;align-items:center;padding:13px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+li.sel{color:var(--orange);font-weight:700}
+li small{color:var(--soft);font-weight:400}
+li em{font-style:normal;color:var(--soft);padding:0 6px}
+.file{display:block;margin-top:10px}
+.file input{display:none}
+.note{font-size:12px;color:var(--soft);margin:10px 2px 0}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>wp–3<span>remote</span></h1><div id="link"><b></b><span>looking for the plotter</span></div></header>
+  <canvas id="view" width="900" height="700"></canvas>
+  <div id="state"><span id="what">nothing selected</span><span id="pct"></span></div>
+  <div id="bar"><i></i></div>
+  <div class="row"><button id="start" class="go" disabled>draw</button><button id="pause" disabled>pause, pen up</button></div>
+  <div class="row"><button id="stop" disabled>stop</button><button id="home">pen is at start mark</button></div>
+  <div class="row"><button id="up">pen up</button><button id="down">pen down</button></div>
+
+  <h2>drawings on the plotter <span id="space"></span></h2>
+  <ul id="list"></ul>
+  <label class="file">send a drawing<input id="pick" type="file" accept=".svg,.gco,.gcode,.g,image/svg+xml"></label>
+  <p class="note">send an svg and it is turned into plotter moves here on your phone, scaled to fit the 900 × 700 mm drawing area. g-code files are sent as they are.</p>
+</main>
+<script>
+// wp-3 remote. Served by ESP3D 3.x from the ESP32's own file system. It talks to ESP3D's documented web handlers:
+//   /files            list, upload and delete files on the ESP32
+//   /command?cmd=     [ESP700]<file> streams a stored file to Marlin, [ESP701] reports and controls that stream,
+//                     and anything else (G92, M280) is passed straight to Marlin
+// Opened anywhere else it runs as a demo with made-up files, so the page can be tried without a plotter.
+const W = 900, H = 700;                      // drawing area, mm
+const PEN_UP = 'M280 P0 S90', PEN_DOWN = 'M280 P0 S50', FEED = 1800, TRAVEL = 3000;
+const $ = (id) => document.getElementById(id);
+let demo = false, files = [], sel = null, paths = {}, run = null, timer = null;
+
+// ---- drawing-area mm (x right, y down) -> Marlin: X0 is midway between the pins, the area's top edge is Y375
+const gx = (x) => (x - W / 2).toFixed(1), gy = (y) => (375 - y).toFixed(1);
+function toGcode(lines) {
+  const g = ['; wp-3, made by the remote page', 'G90', PEN_UP];
+  for (const l of lines) {
+    g.push(`G0 X${gx(l[0][0])} Y${gy(l[0][1])} F${TRAVEL}`, PEN_DOWN);
+    for (let i = 1; i < l.length; i++) g.push(`G1 X${gx(l[i][0])} Y${gy(l[i][1])} F${FEED}`);
+    g.push(PEN_UP);
+  }
+  g.push(`G0 X0 Y335 F${TRAVEL}`);
+  return g.join('\n') + '\n';
+}
+function fromGcode(text) {                   // enough of a reader to preview our own files
+  const lines = []; let cur = null, down = false, x = 0, y = 0;
+  for (const raw of text.split('\n')) {
+    const s = raw.split(';')[0].trim();
+    if (s.startsWith('M280')) { down = /S50\b/.test(s); if (!down) cur = null; continue; }
+    const m = /^G[01]\b/.test(s) && { x: /X(-?[\d.]+)/.exec(s), y: /Y(-?[\d.]+)/.exec(s) };
+    if (!m) continue;
+    if (m.x) x = +m.x[1] + W / 2; if (m.y) y = 375 - +m.y[1];
+    if (down) { if (!cur) { cur = [[x, y]]; lines.push(cur); } else cur.push([x, y]); } else cur = [[x, y]], down && lines.push(cur);
+  }
+  return lines.filter(l => l.length > 1);
+}
+function svgToLines(text) {
+  const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+  const svg = document.importNode(doc.documentElement, true);
+  svg.style.cssText = 'position:absolute;left:-9999px;width:1000px;height:1000px;visibility:hidden';
+  document.body.appendChild(svg);
+  const out = [];
+  for (const el of svg.querySelectorAll('path,line,polyline,polygon,rect,circle,ellipse')) {
+    const len = el.getTotalLength(), m = el.getCTM(); if (!len || !m) continue;
+    const n = Math.max(2, Math.ceil(len / 1.5)); let line = [], last = null;
+    for (let i = 0; i <= n; i++) {
+      const p = el.getPointAtLength(len * i / n), q = [p.x * m.a + p.y * m.c + m.e, p.x * m.b + p.y * m.d + m.f];
+      if (last && Math.hypot(q[0] - last[0], q[1] - last[1]) > len / n * 4) { if (line.length > 1) out.push(line); line = []; }   // a jump inside a path
+      line.push(q); last = q;
+    }
+    if (line.length > 1) out.push(line);
+  }
+  svg.remove();
+  if (!out.length) return out;
+  const xs = out.flat().map(p => p[0]), ys = out.flat().map(p => p[1]);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0 || 1, h = Math.max(...ys) - y0 || 1;
+  const k = Math.min((W - 60) / w, (H - 60) / h), ox = (W - w * k) / 2, oy = (H - h * k) / 2;
+  return out.map(l => l.map(([x, y]) => [ox + (x - x0) * k, oy + (y - y0) * k]));
+}
+
+// ---- preview
+const ctx = $('view').getContext('2d');
+function draw(lines, done = 1) {
+  ctx.clearRect(0, 0, W, H);
+  if (!lines) return;
+  const total = lines.reduce((a, l) => a + l.length, 0); let seen = 0;
+  ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const l of lines) {
+    const cut = Math.max(0, Math.min(l.length, Math.round(total * done) - seen));
+    for (const [from, to, colour] of [[0, cut, '#111214'], [Math.max(0, cut - 1), l.length, '#c9c8c2']]) {
+      if (to - from < 2) continue;
+      ctx.strokeStyle = colour; ctx.beginPath(); ctx.moveTo(...l[from]);
+      for (let i = from + 1; i < to; i++) ctx.lineTo(...l[i]);
+      ctx.stroke();
+    }
+    seen += l.length;
+  }
+}
+
+// ---- the plotter (or the demo)
+const cmd = (c) => demo ? Promise.resolve('') : fetch('/command?cmd=' + encodeURIComponent(c)).then(r => r.text());
+async function list() {
+  if (!demo) {
+    const j = await fetch('/files?path=/').then(r => r.json());
+    files = j.files.filter(f => f.size !== '-1' && /\.(gco|gcode|g)$/i.test(f.name));
+    $('space').textContent = `· ${j.used} of ${j.total} used`;
+  }
+  $('list').innerHTML = files.map(f => `<li data-n="${f.name}" class="${f.name === sel ? 'sel' : ''}"><span>${f.name.replace(/\.\w+$/, '')}</span><span><small>${f.size}</small><em data-del="${f.name}">×</em></span></li>`).join('') || '<li><small>none yet</small></li>';
+}
+async function choose(name) {
+  sel = name; $('what').textContent = name.replace(/\.\w+$/, ''); $('start').disabled = false;
+  if (!paths[name] && !demo) paths[name] = fromGcode(await fetch('/' + encodeURIComponent(name)).then(r => r.text()));
+  draw(paths[name], run ? run.done : 0); list();
+}
+async function send(file) {
+  const text = await file.text();
+  const isSvg = /\.svg$/i.test(file.name) || text.includes('<svg');
+  const lines = isSvg ? svgToLines(text) : fromGcode(text);
+  if (isSvg && !lines.length) return alert('no lines found in that svg');
+  const name = file.name.replace(/\.\w+$/, '').replace(/[^\w-]+/g, '_').slice(0, 24) + '.gco';
+  const body = isSvg ? toGcode(lines) : text;
+  paths[name] = lines;
+  if (demo) files = files.filter(f => f.name !== name).concat({ name, size: (body.length / 1024).toFixed(1) + ' KB' });
+  else {
+    const fd = new FormData();
+    fd.append('path', '/'); fd.append(name + 'S', body.length);            // ESP3D wants the size before the file
+    fd.append('myfiles', new Blob([body], { type: 'text/plain' }), name);
+    await fetch('/files', { method: 'POST', body: fd });
+  }
+  await list(); choose(name);
+}
+function show() {
+  const busy = !!run, paused = busy && run.paused;
+  $('start').disabled = !sel || busy; $('pause').disabled = !busy; $('stop').disabled = !busy;
+  $('pause').textContent = paused ? 'resume, pen down' : 'pause, pen up';
+  $('bar').firstChild.style.width = busy ? (run.done * 100).toFixed(1) + '%' : '0';
+  $('pct').textContent = busy ? (paused ? 'paused · ' : 'drawing · ') + Math.round(run.done * 100) + ' %' : '';
+  if (sel) draw(paths[sel], busy ? run.done : 0);
+}
+async function poll() {
+  if (demo) { if (run && !run.paused) run.done = Math.min(1, run.done + .004); if (run && run.done >= 1) run = null; return show(); }
+  const j = await cmd('[ESP701]json').then(JSON.parse).catch(() => null);
+  const d = j && j.data;
+  if (d && /process|pause/i.test(d.status)) run = { done: +d.processed / Math.max(1, +d.total), paused: /pause/i.test(d.status) };
+  else run = null;
+  show();
+}
+$('start').onclick = async () => { await cmd('[ESP700]/fs/' + sel); run = { done: 0, paused: false }; show(); };
+$('pause').onclick = async () => {
+  if (run.paused) { await cmd(PEN_DOWN); await cmd('[ESP701]action=RESUME'); run.paused = false; }
+  else { await cmd('[ESP701]action=PAUSE'); await cmd(PEN_UP); run.paused = true; }
+  show();
+};
+$('stop').onclick = async () => { if (!confirm('stop this drawing?')) return; await cmd('[ESP701]action=ABORT'); await cmd(PEN_UP); run = null; show(); };
+$('home').onclick = () => confirm('is the pen on the start mark: centred, 350 mm below the pins?') && cmd('G92 X0 Y400');
+$('up').onclick = () => cmd(PEN_UP); $('down').onclick = () => cmd(PEN_DOWN);
+$('pick').onchange = (e) => e.target.files[0] && send(e.target.files[0]);
+$('list').onclick = async (e) => {
+  const del = e.target.dataset.del, li = e.target.closest('li[data-n]');
+  if (del) { if (!confirm('delete ' + del + '?')) return; if (demo) files = files.filter(f => f.name !== del); else await fetch('/files?action=delete&path=/&filename=' + encodeURIComponent(del)); if (sel === del) { sel = null; $('what').textContent = 'nothing selected'; draw(null); } list(); }
+  else if (li && !run) choose(li.dataset.n);
+};
+
+// ---- demo drawings
+function samples() {
+  const ridge = []; const horizon = {};
+  for (let i = 21; i >= 0; i--) {
+    let runL = [];
+    for (let x = 80; x <= 820; x += 5) {
+      const u = (x - 450) / 190, env = Math.exp(-u * u);
+      const y = 150 + i * 23 - Math.max(env * (38 + 26 * Math.sin(x * .031 + i * 1.7) + 20 * Math.sin(x * .074 - i * .9) + 12 * Math.sin(x * .13 + i * 2.3)) + 2.2 * Math.sin(x * .05 + i), -4);
+      if (horizon[x] === undefined || y < horizon[x] - 1.5) { runL.push([x, y]); horizon[x] = y; } else { if (runL.length > 1) ridge.push(runL); runL = []; }
+    }
+    if (runL.length > 1) ridge.push(runL);
+  }
+  const rings = []; for (let r = 30; r <= 310; r += 20) { const l = []; for (let a = 0; a <= 360; a += 3) { const t = a * Math.PI / 180, k = 1 + .08 * Math.sin(t * 5 + r / 40); l.push([450 + r * k * Math.cos(t), 350 + r * k * Math.sin(t)]); } rings.push(l); }
+  const weave = []; for (let i = 0; i < 26; i++) { const l = []; for (let x = 60; x <= 840; x += 6) l.push([x, 70 + i * 22 + 16 * Math.sin(x / 55 + i * .7) * Math.sin(i / 4)]); weave.push(l); }
+  paths = { 'ridgelines.gco': ridge, 'rings.gco': rings, 'weave.gco': weave };
+  files = Object.keys(paths).map(n => ({ name: n, size: Math.round(paths[n].flat().length * 24 / 1024) + ' KB' }));
+}
+(async () => {
+  try { const r = await fetch('/command?cmd=' + encodeURIComponent('[ESP800]json'), { signal: AbortSignal.timeout(2500) }); if (!r.ok || !(await r.text()).includes('800')) throw 0; }
+  catch { demo = true; samples(); }
+  $('link').className = demo ? '' : 'on';
+  $('link').lastChild.textContent = demo ? 'demo, no plotter here' : 'connected';
+  await list(); if (demo) choose('ridgelines.gco');
+  timer = setInterval(poll, demo ? 120 : 1500);
+})();
+</script>
+</body>
+</html>

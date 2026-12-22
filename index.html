@@ -2,18 +2,172 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>wp-3 wall plotter</title>
-<meta name="description" content="A hanging pen plotter on a Mini-Rambo, with a screen, a wheel and Wi-Fi. ChiLab+Burtonwood.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wp–3 wall plotter</title>
+<meta name="description" content="A drawing machine for your wall. Turn the wheel, press, it draws. ChiLab+Burtonwood.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="wp-3 wall plotter">
-<meta property="og:description" content="A hanging pen plotter on a Mini-Rambo, with a screen, a wheel and Wi-Fi. ChiLab+Burtonwood.">
+<meta property="og:title" content="wp–3 wall plotter">
+<meta property="og:description" content="A drawing machine for your wall. Turn the wheel, press, it draws. ChiLab+Burtonwood.">
 <meta property="og:url" content="https://benergy80.github.io/wp-1-wall-plotter/">
-<meta property="og:image" content="https://benergy80.github.io/wp-1-wall-plotter/docs/preview.png">
+<meta property="og:image" content="https://benergy80.github.io/wp-1-wall-plotter/media/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://benergy80.github.io/wp-1-wall-plotter/docs/preview.png">
-<meta http-equiv="refresh" content="0; url=site/">
+<meta name="twitter:image" content="https://benergy80.github.io/wp-1-wall-plotter/media/share.jpg">
+<link rel="stylesheet" href="launch.css">
 </head>
-<body><a href="site/">wp-3 wall plotter</a></body>
+<body>
+
+<header class="bar">
+  <a class="mark" href="#top">wp–3</a>
+  <nav>
+    <a href="#film">film</a>
+    <a href="#orbit">all round</a>
+    <a href="#how">how it works</a>
+    <a href="#specs">specs</a>
+    <a href="site/">manual and virtual twin</a>
+    <a href="https://github.com/Benergy80/wp-1-wall-plotter">files</a>
+  </nav>
+</header>
+
+<section id="top" class="hero">
+  <img src="media/hero.jpg" alt="wp-3 wall plotter, three-quarter view">
+  <div class="caption">
+    <h1>wp–3</h1>
+    <p>wall plotter</p>
+    <p class="soft">a drawing machine for your wall.</p>
+  </div>
+</section>
+
+<section class="line">
+  <p>it hangs from two belts, carries its own motors, and lifts its own pen. load a drawing, turn the wheel, press.</p>
+</section>
+
+<section id="film" class="film" hidden>
+  <video controls playsinline preload="metadata" poster="media/poster.jpg">
+    <source src="media/wp-3.mp4" type="video/mp4">
+  </video>
+  <p class="tiny">wp–3, 43 seconds</p>
+</section>
+
+<section id="how" class="three">
+  <figure>
+    <img src="media/detail.jpg" alt="The orange wheel and the screen">
+    <figcaption><b>01 choose</b>drawings live on a microSD card. turn the wheel to scroll the list on the screen. press to start.</figcaption>
+  </figure>
+  <figure>
+    <img src="media/pen.jpg" alt="The pen sleeve holding a marker">
+    <figcaption><b>02 pen</b>a servo lifts and lowers an ordinary marker. a thumb screw holds it. change colour whenever you like.</figcaption>
+  </figure>
+  <figure>
+    <img src="media/wall.jpg" alt="The plotter drawing on a wall">
+    <figcaption><b>03 draw</b>two pins, two belts. it climbs across the wall and draws up to 900 mm wide between pins set 1.5 m apart.</figcaption>
+  </figure>
+</section>
+
+<section class="wide">
+  <img src="media/wall_wide.jpg" alt="The plotter at work on a wall, seen from across the room">
+  <div class="over light"><p>hang it. walk away.</p></div>
+</section>
+
+<section class="two">
+  <figure><img src="media/wall_low.jpg" alt="Looking up at the plotter on its belts"><figcaption>two belts to two pins. the motors ride on the bot and climb them.</figcaption></figure>
+  <figure><img src="media/wall_pen.jpg" alt="The plotter close up on the wall, mid-line"><figcaption>feet keep it flat to the wall. the pen sits midway between the belts.</figcaption></figure>
+</section>
+
+<section class="wide dark">
+  <img src="media/dark.jpg" alt="The wheel, lit from behind">
+  <div class="over"><p>one wheel. one screen. no laptop.</p></div>
+</section>
+
+<section class="split">
+  <img src="media/front.jpg" alt="wp-3 from the front">
+  <div>
+    <h2>the face</h2>
+    <ol>
+      <li><b>pen</b>sleeve, thumb screw and servo lift</li>
+      <li><b>left, right</b>a window on each belt pulley</li>
+      <li><b>screen</b>file list, progress, set-up</li>
+      <li><b>file</b>the wheel. turn, press. pause and pen up live here too</li>
+      <li><b>usb, sd</b>card slot and a usb socket for set-up</li>
+      <li><b>pwr 20v</b>one usb-c cable from any 60 w charger</li>
+      <li><b>wifi</b>a page on your phone to send and start drawings</li>
+    </ol>
+    <p class="tiny">lettering and rings are a second filament, laid into the first two layers of the print.</p>
+  </div>
+</section>
+
+<section class="split phone">
+  <img src="media/phone.jpg" alt="A phone showing the wp-3 remote page beside the plotter">
+  <div>
+    <h2>or send it from your phone.</h2>
+    <p>the plotter serves its own page over wi-fi. pick an svg from your phone and it is turned into plotter moves on the spot, scaled to the wall. draw, pause with the pen up, resume.</p>
+    <p><a class="btn" href="remote/">try the remote</a></p>
+    <p class="tiny">the link opens the same page in demo mode, with three sample drawings.</p>
+  </div>
+</section>
+
+<section id="orbit" class="film orbit" hidden>
+  <video autoplay muted loop playsinline preload="metadata" poster="media/orbit.jpg">
+    <source src="media/orbit.mp4" type="video/mp4">
+  </video>
+  <p class="tiny">all the way round: wheel, ports, signature, pen, screen</p>
+</section>
+
+<section class="split flip">
+  <img src="media/exploded.jpg" alt="Every part of wp-3, pulled apart">
+  <div>
+    <h2>print it. build it.</h2>
+    <p>six printed designs, nine pieces. two motors, one servo, a mini-rambo board from an old 3d printer, a screen, an encoder, a card reader and an esp32.</p>
+    <p>every file is open: stl, step, the cad source, the firmware and an eleven-step animated build.</p>
+    <p><a class="btn" href="site/#build">build steps</a> <a class="btn" href="site/#parts">parts list</a></p>
+  </div>
+</section>
+
+<section class="wide">
+  <img src="media/array.jpg" alt="A grid of wp-3 plotters">
+  <div class="over light"><p>make one. or fifteen.</p></div>
+</section>
+
+<section id="specs" class="specs">
+  <h2>specifications</h2>
+  <table>
+    <tr><td>size</td><td>136 × 207 × 66 mm, plus the marker</td></tr>
+    <tr><td>drawing area</td><td>900 mm wide with pins 1.5 m apart. set the pins wider for more</td></tr>
+    <tr><td>controller</td><td>ultimachine mini-rambo 1.3a, marlin 2.1.3 in polargraph mode</td></tr>
+    <tr><td>motion</td><td>two nema 17 pancake steppers, gt2 belt, 16-tooth pulleys, 100 steps per mm</td></tr>
+    <tr><td>pen</td><td>mg90s servo lift, 6.8 mm travel, markers up to 16 mm</td></tr>
+    <tr><td>interface</td><td>1.3 inch oled, rotary encoder with push, microsd</td></tr>
+    <tr><td>wireless</td><td>esp32 running esp3d</td></tr>
+    <tr><td>power</td><td>usb-c power delivery, 20 v</td></tr>
+    <tr><td>print</td><td>two colours, no supports except the pen sleeve</td></tr>
+    <tr><td>licence</td><td>cc by-nc 4.0. firmware gpl-3.0</td></tr>
+    <tr><td>status</td><td>design, firmware and build guide are complete</td></tr>
+  </table>
+</section>
+
+<section class="manual">
+  <a href="site/">
+    <span class="big">technical manual and virtual twin</span>
+    <span>a 3d model you can orbit and pull apart, a simulator that draws on a wall, wiring, firmware, animated build steps and every print file.</span>
+  </a>
+</section>
+
+<footer>
+  <div>
+    <p><b>wp–3</b> wall plotter</p>
+    <p>ChiLab+Burtonwood</p>
+  </div>
+  <div>
+    <p><a href="site/">manual and virtual twin</a></p>
+    <p><a href="https://github.com/Benergy80/wp-1-wall-plotter">github</a></p>
+    <p><a href="versions/wp-2/site/">wp–2</a> · <a href="versions/wp-1/site/">wp–1</a></p>
+  </div>
+  <div>
+    <p>images are renders of the design: blender, finished in vectary.</p>
+    <p>layout after mural by nik ivanov, getmural.me.</p>
+  </div>
+</footer>
+
+</body>
 </html>

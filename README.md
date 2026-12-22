@@ -26,6 +26,9 @@ ChiLab+Burtonwood.
 | `cad/` | build123d source. Every dimension is in `spec.py` |
 | `firmware/` | Marlin 2.1.3 config for the Mini-Rambo in polargraph mode, a compiled `.hex`, and `build.sh` |
 | `site/` | The build portal: wall simulator, parts list, wiring diagram, animated build steps, firmware notes |
+| `remote/` | The phone page the plotter serves over Wi-Fi. Opens in demo mode anywhere else |
+| `index.html`, `media/` | The launch page, its renders and film |
+| `render/`, `film/` | The Blender scene behind the renders, and the film's edit and music scripts |
 
 ## The portal
 

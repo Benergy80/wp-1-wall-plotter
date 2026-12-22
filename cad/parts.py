@@ -131,13 +131,20 @@ def pd_trigger():
 
 @model
 def marker():
-    """Crayola broad-line marker, tip on the wall."""
-    tip = bd.Pos(0, 0, 0) * bd.Cone(2.0, 7.0, 10, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-    barrel = cyl(0, 0, 10, 128, 15.2)
-    cap = cyl(0, 0, 128, 138, 13)
-    m = tip + barrel + cap
-    m.label, m.color = "marker", "#16161a"
-    return m
+    """Broad-line washable marker, cap off, tip on the wall: white barrel, black bands and ends."""
+    def cone(r0, r1, z0, z1):
+        return bd.Pos(0, 0, z0) * bd.Cone(r0, r1, z1 - z0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+    black, white = "#141518", "#f3f2ee"
+    parts = [("marker_nib", cone(1.1, 3.2, 0, 7), "#08080a"),
+             ("marker_tip", cone(3.4, 6.3, 7, 17), black),
+             ("marker_barrel", cyl(0, 0, 17, 92, 15.2) + cyl(0, 0, 100, 102.5, 15.2) + cyl(0, 0, 104, 119, 15.2), white),
+             ("marker_bands", cyl(0, 0, 92, 100, 15.3) + cyl(0, 0, 102.5, 104, 15.3), black),
+             ("marker_end", cyl(0, 0, 119, 127, 14) + cyl(0, 0, 127, 131, 11.2), black)]
+    kids = []
+    for label, shape, colour in parts:
+        shape.label, shape.color = label, colour
+        kids.append(shape)
+    return bd.Compound(children=kids, label="marker")
 
 
 @model

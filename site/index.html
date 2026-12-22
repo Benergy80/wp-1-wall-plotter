@@ -19,16 +19,19 @@
 </head>
 <body>
 <nav id="nav">
-  <div class="brand">wp-3 wall plotter<span>Mini-Rambo build, version 3</span></div>
-  <a href="#overview">Overview</a>
-  <a href="#parts">Parts</a>
-  <a href="#wiring">Wiring</a>
-  <a href="#build">Build steps</a>
-  <a href="#firmware">Firmware and set-up</a>
-  <a href="#files">Files</a>
-  <a href="../versions/wp-2/site/" class="other">wp-2, without Wi-Fi</a>
-  <a href="../versions/wp-1/site/" class="other" style="margin-top:0">wp-1, the first version</a>
-  <div class="navnote">Nothing here has been printed, wired or flashed yet.</div>
+  <a class="mark" href="../">wp–3</a>
+  <span class="sub">manual and virtual twin</span>
+  <div class="links">
+    <a href="#overview">overview</a>
+    <a href="#parts">parts</a>
+    <a href="#wiring">wiring</a>
+    <a href="#build">build</a>
+    <a href="#firmware">firmware</a>
+    <a href="#files">files</a>
+    <a href="../remote/" class="other">remote</a>
+    <a href="../versions/wp-2/site/" class="other">wp–2</a>
+    <a href="../versions/wp-1/site/" class="other">wp–1</a>
+  </div>
 </nav>
 
 <main>
@@ -186,13 +189,13 @@
     <tr><td>X and Y range</td><td>±750 mm</td><td>For wall pins 1500 mm apart. Change with M665 and save with M500</td></tr>
     <tr><td>Heaters, thermistors, fans</td><td>off</td><td>Nothing is connected to them</td></tr>
   </table>
-  <h2>The Wi-Fi board</h2>
+  <h2>The Wi-Fi board and the phone page</h2>
   <ol class="open">
-    <li>Build <a href="https://esp3d.io/ESP3D/Version_2.1.X/installation/configuration">ESP3D</a> for an ESP32 with Marlin as the target firmware, its serial port set to Serial 2 (GPIO 16 and 17) and 115200 baud, and flash it over the board's own USB socket before it goes in the bot.</li>
+    <li>Build <a href="https://esp3d.io/esp3d/version-3x/documentation/api/webhandlers/">ESP3D 3.x</a> for an ESP32 with Marlin as the target firmware, its serial port on Serial 2 (GPIO 16 and 17) at 115200 baud, and its G-code host feature on. Flash it over the board's own USB socket before it goes in the bot.</li>
     <li>On first power-up it makes its own Wi-Fi network. Join that from a phone, open its page and give it your network's name and password.</li>
-    <li>After that the bot's page is on your network: upload a G-code file, start it, pause or stop it.</li>
+    <li>Upload <a href="../remote/index.html.gz" download>index.html.gz</a> to the ESP32's file system from that page. From then on the plotter serves the wp-3 remote: pick or send a drawing, draw, pause with the pen up, resume. <a href="../remote/">Try it in demo mode.</a></li>
   </ol>
-  <p class="note">This part is from ESP3D's documentation and has not been tried here. Uploads to the card go through the serial link, so a large drawing can take minutes.</p>
+  <p class="note">The remote turns an SVG into plotter G-code on the phone and stores drawings on the ESP32, which streams them to the board. It uses ESP3D's documented web interface, but neither ESP3D nor the remote has been run on this hardware yet. What to check first is listed in the remote's README.</p>
   <h2>First run</h2>
   <ol class="open">
     <li>Power the board with the motors unplugged. The screen should show the status page, and turning the wheel should move through the menu.</li>

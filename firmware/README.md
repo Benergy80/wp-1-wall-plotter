@@ -34,7 +34,7 @@ Marlin 2.1.3, polargraph kinematics, for the UltiMachine Mini-Rambo 1.3a.
 
 ## Wi-Fi
 
-The ESP32 runs [ESP3D](https://esp3d.io/ESP3D/Version_2.1.X/installation/configuration), built for Marlin with its serial port on Serial 2 (GPIO 16 receive, GPIO 17 transmit) at 115200 baud. The Mini-Rambo's transmit line is 5 V and must reach the ESP32 through a level shifter. ESP3D has not been flashed or tried with this build.
+The ESP32 runs ESP3D 3.x (https://esp3d.io/esp3d/version-3x/documentation/api/webhandlers/), built for Marlin with its serial port on Serial 2 (GPIO 16 receive, GPIO 17 transmit) at 115200 baud and its G-code host feature on. The Mini-Rambo's transmit line is 5 V and must reach the ESP32 through a level shifter. The phone page in `../remote/` replaces ESP3D's stock interface. Neither has been flashed or tried with this build.
 
 ## Drawing from the card
 

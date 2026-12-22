@@ -175,7 +175,7 @@ $('filesTable').innerHTML = '<tr><th>Part</th><th>Pieces</th><th>For the slicer<
     ['', 91.3, 36.4, 5, 17], ['', 111.1, 53.8, 5, 17], ['', 118.5, 53.9, 5, 17], ['', 66.5, 64, 14, 14],
   ];
   const pos = {};
-  let s = `<svg viewBox="0 0 1020 640" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="14">`;
+  let s = `<svg viewBox="0 0 1020 640" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="14">`;
   s += `<rect x="${bx}" y="${by}" width="${71 * S}" height="${105 * S}" rx="6" fill="#e3ede4" stroke="#2c6b45" stroke-width="1.5"/>`;
   s += `<text x="${bx}" y="${by - 10}" fill="#2c6b45" font-size="13">Mini-Rambo 1.3a</text>`;
   for (const [label, xb, yb, sxb, syb, used] of conns) {
@@ -183,7 +183,7 @@ $('filesTable').innerHTML = '<tr><th>Part</th><th>Pieces</th><th>For the slicer<
     if (label) pos[label] = { cx, cy, w, h };
     s += `<rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" rx="2" fill="${used ? '#1d1f23' : '#c4cfc6'}"/>`;
   }
-  const box = (x, y, w, h, t, sub) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fbfaf7" stroke="#1d1f23" stroke-width="1.3"/><text x="${x + w / 2}" y="${y + h / 2 + (sub ? -3 : 5)}" text-anchor="middle" font-weight="600">${t}</text>` + (sub ? `<text x="${x + w / 2}" y="${y + h / 2 + 15}" text-anchor="middle" fill="#5d626b" font-size="12.5">${sub}</text>` : '');
+  const box = (x, y, w, h, t, sub) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#f6f5f1" stroke="#111214" stroke-width="1.2"/><text x="${x + w / 2}" y="${y + h / 2 + (sub ? -3 : 5)}" text-anchor="middle" font-weight="600">${t}</text>` + (sub ? `<text x="${x + w / 2}" y="${y + h / 2 + 15}" text-anchor="middle" fill="#5d626b" font-size="12.5">${sub}</text>` : '');
   const wire = (pts, c, w = 3) => `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
   const X = pos['X MOTOR'], Y = pos['Y MOTOR'], P = pos['PWR IN'], P1 = pos['P1'], P2 = pos['P2'], P3 = pos['P3'], U = pos['USB-B'];
   // left motor: down, under the board, up to the X socket
@@ -240,7 +240,7 @@ const canvas = $('c'), viewEl = $('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#e7e4dd');
+scene.background = new THREE.Color('#e2e2de');
 const camera = new THREE.PerspectiveCamera(32, 1, 10, 30000);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
@@ -253,7 +253,7 @@ scene.add(sun);
 const PIN = 750, AREA_W = 900, AREA_TOP = -375, AREA_H = 700;
 const wallGroup = new THREE.Group();
 scene.add(wallGroup);
-const wall = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshStandardMaterial({ color: '#efece5', roughness: 1 }));
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshStandardMaterial({ color: '#e6e6e2', roughness: 1 }));
 wall.position.set(0, -700, -1);
 wallGroup.add(wall);
 const bench = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshStandardMaterial({ color: '#ebe8e1', roughness: 1 }));
@@ -507,7 +507,7 @@ function showPage(name) {
   if (!$('p-' + name)) name = 'overview';
   page = name;
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + name));
-  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + name));
+  document.querySelectorAll('#nav .links a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + name));
   const slot = document.querySelector('.page.on .slot');
   if (slot) slot.appendChild(viewEl);
   $('readout').style.display = name === 'overview' ? '' : 'none';
