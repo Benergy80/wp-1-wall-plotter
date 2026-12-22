@@ -176,19 +176,19 @@ def cover_solids():
               label("pwr 20v", cx + 1, -143.5, 4.0, bold=True),
               label("left", -S.MOTOR_X, -17, 4.0, bold=True),
               label("right", S.MOTOR_X, -17, 4.0, bold=True),
-              label("pen", 0, -21.5, 4.0, bold=True),
-              signature()):
+              label("pen", 0, -21.5, 4.0, bold=True)):
         marks += m
     inlay = shell & marks
-    body = shell - marks
+    body = shell - marks - signature()          # the signature is sunk into the body, not coloured
     return body, inlay
 
 
 def signature():
-    """The edition signature, 0.6 mm into the right side wall, reading bottom to top like a spine."""
-    t = bd.Text(SIGNATURE, font_size=6.5, font="Arial", font_style=bd.FontStyle.BOLD)
+    """The edition signature: small, sunk 0.5 mm into the right side wall at its bottom end,
+    reading bottom to top like a spine."""
+    t = bd.Text(SIGNATURE, font_size=4.5, font="Arial", align=(bd.Align.MIN, bd.Align.CENTER))
     x = S.TRAY[1]
-    plane = bd.Plane(origin=(x - 0.6, (S.TRAY[2] - 23) / 2, 48), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
+    plane = bd.Plane(origin=(x - 0.5, S.TRAY[2] + 7, 33.5), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
     return plane * bd.extrude(t, 1.0)
 
 

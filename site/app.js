@@ -48,7 +48,7 @@ const PARTS = [
   ]},
   { title: 'Printed', note: 'Six designs, nine pieces', rows: [
     ['Chassis', 1, 'Deck with the pen tower, board standoffs, idler bosses and servo cradle', 'chassis'],
-    ['Cover, two colours', 1, 'Grey shell with the screen window, lettering, rings and the ChiLab+Burtonwood signature inlaid in the pen-sleeve colour', 'cover'],
+    ['Cover, two colours', 1, 'Grey shell with the screen window, and lettering and rings inlaid in the pen-sleeve colour. The ChiLab+Burtonwood signature is sunk into the side', 'cover'],
     ['Pen sleeve', 1, 'Holds the marker, slides in the tower', 'pen_sleeve'],
     ['Lift arm', 1, 'Presses onto the servo and drives the sleeve', 'lift_arm'],
     ['Wheel', 1, 'Thumb wheel on the encoder, in the inlay colour', 'wheel'],
